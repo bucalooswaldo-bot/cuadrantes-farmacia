@@ -1228,7 +1228,7 @@ function normalize(d) {
 // ---------- arranque (Supabase) ----------
 const SB_URL = 'https://xhlfdcautiyevdlyekxd.supabase.co', SB_KEY = 'sb_publishable_0JAWss79AElY-k8Dj8fzfQ__rGsFzqA';
 let lastStamp = null, code = '';
-try { code = localStorage.getItem('cuad.codigo') || ''; } catch (e) { code = ''; }
+try { code = localStorage.getItem('cuad.codigo') || 'farmacia-ju66w3lpa2'; } catch (e) { code = 'farmacia-ju66w3lpa2'; }
 try { const m = /[#&]c=([^&]+)/.exec(location.hash); if (m) { code = decodeURIComponent(m[1]); try { localStorage.setItem('cuad.codigo', code); } catch (e) {} history.replaceState(null, '', location.pathname + location.search); } } catch (e) {}
 async function rpc(fn, body) {
   const headers = { 'Content-Type': 'application/json', apikey: SB_KEY };
