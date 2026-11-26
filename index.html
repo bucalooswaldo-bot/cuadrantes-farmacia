@@ -1,0 +1,1275 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Cuadrantes farmacia</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}img{max-width:100%}</style></head><body><title>Cuadrantes de la farmacia</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: cabecera con el estado legal del cuadrante, pestañas, y una rejilla mensual tipo hoja de turnos */
+:root {
+  --bg: #f6f8f7; --surface: #ffffff; --surface-2: #eef2f0; --line: #d9e0dc; --fg: #17221d; --muted: #5b6862;
+  --accent: #1d7556; --accent-fg: #ffffff; --accent-soft: #dcefe6;
+  --bad: #b42318; --bad-soft: #fde4e1; --warn: #9a5b00; --warn-soft: #fdf0d5; --ok: #1d7556;
+  --m-bg: #dce9f8; --m-fg: #1c4f86; --t-bg: #f9e7c9; --t-fg: #7f4c00; --s-bg: #e7e0fa; --s-fg: #50379a;
+  --g-bg: #fadad6; --g-fg: #9d2418; --v-bg: #d7f0e1; --v-fg: #1d6542; --x-bg: #d6efee; --x-fg: #1a6262;
+  --o-bg: #eceeed; --o-fg: #56615c; --sun: #f0f2f1; --fest: #fbeeee;
+  --font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --r: 8px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1513; --surface: #161e1b; --surface-2: #1d2723; --line: #2c3833; --fg: #e4ece8; --muted: #95a49d;
+  --accent: #4cc497; --accent-fg: #06140e; --accent-soft: #173a2c;
+  --bad: #ff8a7a; --bad-soft: #3b1714; --warn: #f3b648; --warn-soft: #382a10; --ok: #4cc497;
+  --m-bg: #1b3350; --m-fg: #a9cdf6; --t-bg: #43300f; --t-fg: #f6cf8e; --s-bg: #2f2552; --s-fg: #cdbefa;
+  --g-bg: #4a1d18; --g-fg: #ffb1a6; --v-bg: #183b29; --v-fg: #9fe0bb; --x-bg: #153b3b; --x-fg: #9fe0df;
+  --o-bg: #242d29; --o-fg: #a6b3ad; --sun: #131a17; --fest: #2a1a1a; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0f1513; --surface: #161e1b; --surface-2: #1d2723; --line: #2c3833; --fg: #e4ece8; --muted: #95a49d;
+  --accent: #4cc497; --accent-fg: #06140e; --accent-soft: #173a2c;
+  --bad: #ff8a7a; --bad-soft: #3b1714; --warn: #f3b648; --warn-soft: #382a10; --ok: #4cc497;
+  --m-bg: #1b3350; --m-fg: #a9cdf6; --t-bg: #43300f; --t-fg: #f6cf8e; --s-bg: #2f2552; --s-fg: #cdbefa;
+  --g-bg: #4a1d18; --g-fg: #ffb1a6; --v-bg: #183b29; --v-fg: #9fe0bb; --x-bg: #153b3b; --x-fg: #9fe0df;
+  --o-bg: #242d29; --o-fg: #a6b3ad; --sun: #131a17; --fest: #2a1a1a; color-scheme: dark; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 14px; line-height: 1.45; }
+.wrap { max-width: 1280px; margin: 0 auto; padding-block: 20px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 16px; }
+h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h2 { font-size: 16px; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+p { margin: 0; }
+.muted { color: var(--muted); }
+.small { font-size: 12.5px; }
+header.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.cross { width: 26px; height: 26px; flex: none; }
+.save { font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.save .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+.save.pending .dot { background: var(--warn); }
+.save.err .dot { background: var(--bad); }
+.status { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; display: grid; gap: 2px; min-width: 0; }
+.stat .num { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stat.bad .num { color: var(--bad); } .stat.warn .num { color: var(--warn); } .stat.good .num { color: var(--ok); }
+.stat .lbl { font-size: 12.5px; color: var(--muted); }
+nav.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+nav.tabs button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 10px 12px; font: inherit; font-weight: 500; color: var(--muted); cursor: pointer; white-space: nowrap; }
+nav.tabs button[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); }
+button, .btn { font: inherit; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); padding: 7px 12px; cursor: pointer; }
+button:hover { border-color: var(--muted); }
+button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+button.danger { color: var(--bad); }
+button.danger.armed { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, .cell:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+input, select, textarea { font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; min-width: 0; }
+input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; display: grid; gap: 14px; min-width: 0; }
+.monthbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; justify-content: space-between; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+table.grid { border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; min-width: 100%; }
+table.grid th, table.grid td { border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); padding: 0; text-align: center; }
+table.grid thead th { position: sticky; top: 0; background: var(--surface-2); font-size: 11px; font-weight: 500; color: var(--muted); padding: 4px 0; z-index: 2; }
+table.grid thead th .dn { display: block; font-family: var(--mono); font-size: 12px; color: var(--fg); font-weight: 600; }
+table.grid .name { position: sticky; left: 0; background: var(--surface); text-align: left; padding: 4px 8px; min-width: 132px; max-width: 160px; z-index: 1; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+table.grid thead .name { z-index: 3; }
+table.grid tr.group td { background: var(--surface-2); text-align: left; padding: 4px 8px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+table.grid tr.group td.name { background: var(--surface-2); overflow: visible; max-width: none; z-index: 2; }
+.cell { width: 34px; min-width: 34px; height: 30px; display: grid; place-items: center; font-family: var(--mono); font-size: 11.5px; font-weight: 500; border: 0; border-radius: 0; padding: 0; background: transparent; color: var(--fg); cursor: pointer; position: relative; }
+.cell.c-M, .cell.c-M10 { background: var(--m-bg); color: var(--m-fg); }
+.cell.c-T { background: var(--t-bg); color: var(--t-fg); }
+.cell.c-SM, .cell.c-ST { background: var(--s-bg); color: var(--s-fg); }
+.cell.c-G { background: var(--g-bg); color: var(--g-fg); font-weight: 700; }
+.cell.c-V { background: var(--v-bg); color: var(--v-fg); }
+.cell.c-X { background: var(--x-bg); color: var(--x-fg); font-size: 10px; }
+.cell.c-A, .cell.c-D, .cell.c-L { background: var(--o-bg); color: var(--o-fg); }
+td.sun .cell:not([class*=" c-"]) { background: var(--sun); }
+td.fest .cell:not([class*=" c-"]) { background: var(--fest); }
+.cell.ref::after { content: ""; position: absolute; left: 3px; right: 3px; bottom: 2px; height: 2px; background: currentColor; opacity: .35; border-radius: 1px; }
+.cell.man::before, .cell.pac::before { content: ""; position: absolute; top: 2px; right: 2px; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.cell.pac::before { border-radius: 1px; }
+.cell.err { box-shadow: inset 0 0 0 2px var(--bad); }
+.cell.flash { animation: flash 1.2s ease-out 2; }
+@keyframes flash { 50% { box-shadow: inset 0 0 0 3px var(--accent); } }
+@media (prefers-reduced-motion: reduce) { .cell.flash { animation: none; box-shadow: inset 0 0 0 3px var(--accent); } }
+td.cov { font-family: var(--mono); font-size: 11px; height: 24px; color: var(--muted); }
+td.cov.short { background: var(--bad-soft); color: var(--bad); font-weight: 600; }
+td.cov.na { color: transparent; }
+td.tot { font-family: var(--mono); font-size: 11.5px; padding: 0 8px; white-space: nowrap; color: var(--muted); }
+.issues { display: grid; gap: 6px; }
+.issue { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 6px; background: var(--surface-2); cursor: pointer; text-align: left; border: 0; width: 100%; color: var(--fg); }
+.issue .tag { flex: none; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; padding: 1px 6px; border-radius: 4px; }
+.issue.error .tag { background: var(--bad-soft); color: var(--bad); }
+.issue.aviso .tag { background: var(--warn-soft); color: var(--warn); }
+.pill { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.pill.lock { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.pill.new { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.pill.off { text-decoration: line-through; }
+.people { display: grid; gap: 8px; }
+.person { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.person.inactive { opacity: .6; }
+.person .who { display: grid; gap: 4px; min-width: 0; }
+.person .who b { font-size: 14.5px; }
+.person .tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.person .nums { font-family: var(--mono); font-size: 12px; color: var(--muted); text-align: right; }
+.person.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px; align-items: start; }
+@media (max-width: 900px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+.form { display: grid; gap: 14px; }
+.fgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+label.f { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); min-width: 0; }
+label.f > input, label.f > select, label.f > textarea { color: var(--fg); width: 100%; }
+label.chk { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; }
+.week7 { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
+.week7 label { display: grid; gap: 3px; font-size: 11.5px; color: var(--muted); text-align: center; }
+.week7 input { text-align: center; font-family: var(--mono); font-size: 12px; padding: 6px 2px; width: 100%; }
+.list { display: grid; gap: 6px; }
+.li { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.note { font-size: 12.5px; color: var(--muted); background: var(--surface-2); padding: 8px 10px; border-radius: 6px; }
+.banner { padding: 10px 12px; border-radius: var(--r); background: var(--warn-soft); color: var(--fg); font-size: 13px; }
+.pop { position: fixed; z-index: 50; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: 0 10px 30px rgba(0,0,0,.18); padding: 10px; display: grid; gap: 8px; width: 250px; max-width: calc(100vw - 24px); }
+.pop .opts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.pop .opts button { padding: 6px 0; font-family: var(--mono); font-size: 12px; }
+.help { display: grid; gap: 12px; max-width: 75ch; }
+.help ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+table.cmp { border-collapse: collapse; width: 100%; min-width: 640px; }
+table.cmp th, table.cmp td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+table.cmp th { font-size: 12px; color: var(--muted); font-weight: 500; background: var(--surface-2); }
+table.cmp td.n { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.cmp td.badn { color: var(--bad); }
+table.cmp tr.best td { background: var(--accent-soft); }
+.empty { text-align: center; padding: 32px 16px; display: grid; gap: 10px; justify-items: center; }
+</style>
+
+<div class="wrap" id="app">
+  <header class="top">
+    <div class="brand">
+      <svg class="cross" viewBox="0 0 26 26" aria-hidden="true"><rect x="9" y="2" width="8" height="22" rx="1.5" fill="var(--accent)"/><rect x="2" y="9" width="22" height="8" rx="1.5" fill="var(--accent)"/></svg>
+      <div>
+        <h1>Cuadrantes de la farmacia</h1>
+        <p class="muted small" id="subtitle">Turnos, descansos y vacaciones con las reglas del convenio comprobadas</p>
+      </div>
+    </div>
+    <div class="save" id="save"><span class="dot"></span><span id="saveTxt">Conectando…</span></div>
+  </header>
+  <div id="banner" class="banner" hidden></div>
+  <section class="status" id="status" aria-live="polite"></section>
+  <nav class="tabs" role="tablist" id="tabs">
+    <button role="tab" data-tab="cuadrante" aria-selected="true">Cuadrante</button>
+    <button role="tab" data-tab="plantilla" aria-selected="false">Plantilla</button>
+    <button role="tab" data-tab="ajustes" aria-selected="false">Horarios y reglas</button>
+    <button role="tab" data-tab="comparar" aria-selected="false">Comparar contrataciones</button>
+    <button role="tab" data-tab="ayuda" aria-selected="false">Cómo funciona</button>
+  </nav>
+  <main id="view"></main>
+</div>
+<div class="pop" id="pop" hidden></div>
+
+<script>
+// ===== Motor de cuadrantes (sin DOM) =====
+const DAY = 1440;
+const DOW_NAMES = ['', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+const SLOT_LABEL = { M: 'Mañana L-V', T: 'Tarde L-V', SM: 'Sábado mañana', ST: 'Sábado tarde' };
+
+function hm(s) { const p = String(s || '0:0').split(':'); return (+p[0]) * 60 + (+p[1] || 0); }
+function fmtHM(m) { m = ((m % DAY) + DAY) % DAY; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+function isoOf(y, d) { const t = new Date(Date.UTC(y, 0, 1 + d)); return t.toISOString().slice(0, 10); }
+function dayOfIso(y, iso) { const t = Date.parse(iso + 'T00:00:00Z'); return Math.round((t - Date.UTC(y, 0, 1)) / 864e5); }
+function dowOf(y, d) { const w = new Date(Date.UTC(y, 0, 1 + d)).getUTCDay(); return w === 0 ? 7 : w; }
+function daysInYear(y) { return (Date.UTC(y + 1, 0, 1) - Date.UTC(y, 0, 1)) / 864e5; }
+function fmtH(x) { return (Math.round(x * 100) / 100).toLocaleString('es-ES', { maximumFractionDigits: 2 }); }
+
+// Convierte un código o un "HH:MM-HH:MM" en un turno concreto
+function shiftFor(code, settings) {
+  const S = settings.shifts;
+  if (code === 'M') return { c: 'M', s: hm(S.M.s), e: hm(S.M.e) };
+  if (code === 'M10') return { c: 'M10', s: hm(S.M.s) + 60, e: hm(S.M.e) };
+  if (code === 'T') return { c: 'T', s: hm(S.T.s), e: hm(S.T.e) };
+  if (code === 'SM') return { c: 'SM', s: hm(S.SM.s), e: hm(S.SM.e) };
+  if (code === 'ST') return { c: 'ST', s: hm(S.ST.s), e: hm(S.ST.e) };
+  if (code === 'L') return { c: 'L' };
+  if (code === 'V') return { c: 'V' };
+  if (code === 'D') return { c: 'D' };
+  const m = /^(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})$/.exec(String(code || '').trim());
+  if (m) { const s = hm(m[1]); let e = hm(m[2]); if (e <= s) e += DAY; return { c: 'X', s, e, label: m[1] + '–' + m[2] }; }
+  return null;
+}
+function isWork(cell) { return cell && cell.s !== undefined; }
+function durH(cell) { return isWork(cell) ? (cell.e - cell.s) / 60 : 0; }
+
+// A qué franja cuenta un turno para la dotación
+function slotOf(cell, dow) {
+  if (!isWork(cell) || cell.c === 'G') return null;
+  if (dow === 6) return cell.s < 12 * 60 ? 'SM' : 'ST';
+  if (dow === 7) return null;
+  return cell.s < 13 * 60 ? 'M' : 'T';
+}
+
+function buildContext(data) {
+  const st = data.settings;
+  const y = +st.year;
+  const n = daysInYear(y);
+  const fest = new Set((st.festivos || []).map(f => typeof f === 'string' ? f : f.fecha));
+  const open = [], dows = [];
+  for (let d = 0; d < n; d++) {
+    const w = dowOf(y, d); dows.push(w);
+    const iso = isoOf(y, d);
+    open.push(w !== 7 && !(st.cierraFestivos !== false && fest.has(iso)));
+  }
+  const firstMonday = -((dowOf(y, 0) + 6) % 7); // lunes de la semana del 1 de enero
+  const refMon = dayOfIso(y, st.refMonday || (y + '-01-04'));
+  const emps = (data.employees || []).filter(e => e.activo !== false);
+  return { st, y, n, fest, open, dows, firstMonday, refMon, emps };
+}
+
+function morningGroupFor(ctx, d) {
+  const k = Math.floor((d - ctx.refMon) / 7);
+  const ref = ctx.st.refMorningGroup || 'A';
+  return ((k % 2) + 2) % 2 === 0 ? ref : (ref === 'A' ? 'B' : 'A');
+}
+function weekIdx(ctx, d) { return Math.floor((d - ctx.firstMonday) / 7); }
+
+// ----- comprobaciones por persona -----
+function intervals(row, d0, d1) {
+  const out = [];
+  for (let d = Math.max(0, d0); d <= d1 && d < row.length; d++) {
+    const c = row[d];
+    if (isWork(c)) out.push([d * DAY + c.s, d * DAY + c.e, d]);
+  }
+  out.sort((a, b) => a[0] - b[0]);
+  return out;
+}
+
+// Devuelve lista de problemas de descanso de una fila en [d0,d1]
+function restProblems(ctx, row, d0, d1) {
+  const probs = [];
+  const lo = Math.max(0, d0 - 16), hi = Math.min(ctx.n - 1, d1 + 16);
+  const iv = intervals(row, lo, hi);
+  // 12 h entre jornadas
+  for (let i = 1; i < iv.length; i++) {
+    const gap = iv[i][0] - iv[i - 1][1];
+    if (gap < 720 && iv[i][2] >= d0 && iv[i][2] <= d1) probs.push({ type: '12h', d: iv[i][2], gap });
+  }
+  // descanso semanal (36 h, acumulable en 14 días)
+  const startMin = lo === 0 ? -1e9 : lo * DAY, endMin = hi === ctx.n - 1 ? 1e9 : (hi + 1) * DAY;
+  const gaps = [];
+  let prevEnd = startMin;
+  for (const x of iv) { gaps.push([prevEnd, x[0]]); prevEnd = Math.max(prevEnd, x[1]); }
+  gaps.push([prevEnd, endMin]);
+  const kLo = weekIdx(ctx, d0) - 1, kHi = weekIdx(ctx, d1) + 1;
+  const cnt = {}, ov = {};
+  for (let k = kLo - 1; k <= kHi + 1; k++) { cnt[k] = 0; ov[k] = false; }
+  for (const [a, b] of gaps) {
+    const len = b - a; if (len < 36 * 60) continue;
+    const ka = Math.floor((a / DAY - ctx.firstMonday) / 7);
+    if (cnt[ka] !== undefined) cnt[ka] += len >= 72 * 60 ? 2 : 1;
+    for (let k = kLo - 1; k <= kHi + 1; k++) {
+      const ws = (ctx.firstMonday + 7 * k) * DAY, we = ws + 7 * DAY;
+      if (Math.min(b, we) - Math.max(a, ws) >= 36 * 60) ov[k] = true;
+    }
+  }
+  for (let k = weekIdx(ctx, d0); k <= weekIdx(ctx, d1); k++) {
+    const ws = ctx.firstMonday + 7 * k;
+    if (ws + 6 < 0 || ws > ctx.n - 1) continue;
+    const ok = cnt[k] >= 1 || ov[k] || (cnt[k - 1] + cnt[k] >= 2) || (cnt[k] + cnt[k + 1] >= 2);
+    if (!ok) probs.push({ type: 'semanal', d: Math.max(0, ws), week: k });
+  }
+  return probs;
+}
+function probCount(ctx, row, d) { return restProblems(ctx, row, Math.max(0, d - 7), Math.min(ctx.n - 1, d + 7)).length; }
+
+function canPlace(ctx, row, d, cell) {
+  const before = probCount(ctx, row, d);
+  const old = row[d]; row[d] = cell;
+  const after = probCount(ctx, row, d);
+  row[d] = old;
+  return after <= before;
+}
+
+// ----- generación -----
+function generate(data) {
+  const ctx = buildContext(data);
+  const { st, n, open, dows, emps } = ctx;
+  const grid = {}; const meta = {};
+  const ov = data.overrides || {};
+  const issues = [];
+  for (const e of emps) {
+    const row = new Array(n).fill(null);
+    grid[e.id] = row;
+    const vac = (e.vac || []).map(v => [dayOfIso(ctx.y, v.desde), dayOfIso(ctx.y, v.hasta)]);
+    for (let d = 0; d < n; d++) {
+      const key = isoOf(ctx.y, d) + '|' + e.id;
+      if (ov[key]) {
+        const c = shiftFor(ov[key], st);
+        if (c) { c.src = 'manual'; row[d] = c; continue; }
+      }
+      if (vac.some(([a, b]) => d >= a && d <= b)) { row[d] = { c: 'V', src: 'vac' }; continue; }
+      if (!open[d]) continue;
+      const fd = e.fijo && e.fijo.dias ? e.fijo.dias[dows[d]] : '';
+      if (fd) {
+        const c = shiftFor(fd, st);
+        if (c) { c.src = e.fijo.pactado ? 'pacto' : 'fijo'; row[d] = c; }
+      }
+    }
+  }
+  const R = e => e.restr || {};
+  // Rotación de grupos L-V
+  for (const e of emps) {
+    if (e.rol !== 'A' && e.rol !== 'B') continue;
+    const row = grid[e.id];
+    for (let d = 0; d < n; d++) {
+      if (!open[d] || dows[d] > 5 || row[d]) continue;
+      let code = morningGroupFor(ctx, d) === e.rol ? 'M' : 'T';
+      if (R(e).soloManana) code = 'M';
+      if (R(e).soloTarde) code = 'T';
+      const c = shiftFor(code, st); c.src = 'auto'; row[d] = c;
+    }
+  }
+  const countSlot = (d, slot) => emps.reduce((a, e) => a + (slotOf(grid[e.id][d], dows[d]) === slot ? 1 : 0), 0);
+  const satCount = (row, d0, d1) => { let k = 0; for (let d = Math.max(0, d0); d <= d1; d++) if (dows[d] === 6 && isWork(row[d])) k++; return k; };
+
+  // Sábados
+  for (let d = 0; d < n; d++) {
+    if (dows[d] !== 6 || !open[d]) continue;
+    const mg = morningGroupFor(ctx, d);
+    const tsList = emps.filter(e => R(e).todosSabados);
+    const dt = new Date(Date.UTC(ctx.y, 0, 1 + d));
+    const satIdx = Math.ceil(dt.getUTCDate() / 7);
+    const lastSat = new Date(Date.UTC(ctx.y, 0, 1 + d + 7)).getUTCMonth() !== dt.getUTCMonth();
+    const hadFreeWeekend = row => { for (let x = d - 7; x >= 0 && new Date(Date.UTC(ctx.y, 0, 1 + x)).getUTCMonth() === dt.getUTCMonth(); x -= 7) if (!isWork(row[x]) && !isWork(row[x + 1])) return true; return false; };
+    const cands = emps.filter(e => {
+      if (e.rol === 'fijo' || R(e).noSabados || grid[e.id][d]) return false;
+      if (R(e).todosSabados && satIdx === 1 + (tsList.indexOf(e) % 4)) return false;
+      if (lastSat && !hadFreeWeekend(grid[e.id])) return false;
+      return true;
+    });
+    const fill = (slot, list) => {
+      let need = (+st.need[slot] || 0) - countSlot(d, slot);
+      for (const e of list) {
+        if (need <= 0) break;
+        const row = grid[e.id];
+        if (row[d]) continue;
+        if (R(e).soloManana && slot === 'ST') continue;
+        if (R(e).soloTarde && slot === 'SM') continue;
+        const c = shiftFor(slot, st); c.src = 'auto';
+        const mon = row[d + 2];
+        const late = slot === 'ST' && st.mondayLate !== false && mon && mon.c === 'M' && mon.src === 'auto';
+        if (late) { const m10 = shiftFor('M10', st); m10.src = 'auto'; row[d + 2] = m10; }
+        if (!canPlace(ctx, row, d, c)) { if (late) row[d + 2] = mon; continue; }
+        row[d] = c; need--;
+      }
+    };
+    const score = (e, slot) => {
+      const row = grid[e.id];
+      let s = 0;
+      if (R(e).todosSabados) s -= 1000;
+      s += satCount(row, d - 13, d - 1) * 100;
+      const pref = slot === 'SM' ? mg : (mg === 'A' ? 'B' : 'A');
+      if (e.rol === pref) s -= 10;
+      s += satCount(row, 0, d - 1) * 0.5;
+      return s;
+    };
+    const order = slot => cands.slice().sort((a, b) => score(a, slot) - score(b, slot) || String(a.id).localeCompare(String(b.id)));
+    // primero los que trabajan todos los sábados
+    fill('SM', order('SM').filter(e => R(e).todosSabados));
+    fill('ST', order('ST').filter(e => R(e).todosSabados));
+    fill('SM', order('SM'));
+    fill('ST', order('ST'));
+    // lunes siguiente: entrada a las 10:00 tras sábado tarde
+    if (st.mondayLate !== false && d + 2 < n) {
+      for (const e of emps) {
+        const row = grid[e.id];
+        const mon = row[d + 2];
+        if (row[d] && row[d].c === 'ST' && mon && mon.c === 'M' && mon.src === 'auto') {
+          const c = shiftFor('M10', st); c.src = 'auto'; row[d + 2] = c;
+        }
+      }
+    }
+  }
+
+  // Guardias
+  const guards = (st.guardias || []).map(g => ({ ...g, d: dayOfIso(ctx.y, g.fecha) })).filter(g => g.d >= 0 && g.d < n).sort((a, b) => a.d - b.d);
+  const gCount = {};
+  for (const g of guards) {
+    const s = hm(g.inicio || '09:00'), dur = Math.round((+g.horas || 24) * 60);
+    let need = +g.personas || 1;
+    const cands = emps.filter(e => !R(e).noGuardias && !grid[e.id][g.d]);
+    const scored = [];
+    for (const e of cands) {
+      const row = grid[e.id];
+      const cell = { c: 'G', s, e: s + dur, src: 'auto' };
+      // día siguiente: ¿hay que dar descanso?
+      const nd = g.d + Math.floor((s + dur) / DAY);
+      const saved = [];
+      let blocked = false;
+      for (let x = g.d + 1; x <= Math.min(n - 1, nd + 1); x++) {
+        const c2 = row[x];
+        if (isWork(c2) && x * DAY + c2.s < g.d * DAY + s + dur + 720) {
+          if (c2.src === 'auto') { saved.push([x, c2]); row[x] = { c: 'D', src: 'auto' }; } else blocked = true;
+        }
+      }
+      const before = probCount(ctx, row, g.d);
+      row[g.d] = cell;
+      const after = probCount(ctx, row, g.d);
+      row[g.d] = null;
+      for (const [x, c2] of saved) row[x] = c2;
+      const penalty = (after - before) * 1000 + (blocked ? 5000 : 0) + saved.length * 50 + (gCount[e.id] || 0) * 10 + (e.rol === 'fijo' ? 3 : 0);
+      scored.push([penalty, e, saved.length]);
+    }
+    scored.sort((a, b) => a[0] - b[0]);
+    for (const [pen, e] of scored) {
+      if (need <= 0) break;
+      if (pen >= 5000) continue;
+      const row = grid[e.id];
+      row[g.d] = { c: 'G', s, e: s + dur, src: 'auto' };
+      const nd = g.d + Math.floor((s + dur) / DAY);
+      for (let x = g.d + 1; x <= Math.min(n - 1, nd + 1); x++) {
+        const c2 = row[x];
+        if (isWork(c2) && c2.src === 'auto' && x * DAY + c2.s < g.d * DAY + s + dur + 720) row[x] = { c: 'D', src: 'auto' };
+      }
+      gCount[e.id] = (gCount[e.id] || 0) + 1; need--;
+    }
+    if (need > 0) issues.push({ sev: 'error', d: g.d, msg: `Guardia del ${fmtDate(ctx, g.d)} sin cubrir: falta${need > 1 ? 'n' : ''} ${need} persona${need > 1 ? 's' : ''} que pueda hacerla respetando los descansos.` });
+  }
+
+  // Ajuste de jornada anual: días libres para no pasar del máximo anual
+  const anual = +st.jornadaAnual || 1785;
+  const capOf = e => anual * (+e.horas || 0) / 40;
+  const yearH = e => grid[e.id].reduce((a, c) => a + (c && c.c !== 'G' ? durH(c) : 0), 0);
+  const absent = new Array(n).fill(0);
+  for (const e of emps) for (let d = 0; d < n; d++) if (grid[e.id][d] && (grid[e.id][d].c === 'V')) absent[d]++;
+  for (const e of emps) {
+    if (e.rol === 'apoyo') continue;
+    const row = grid[e.id];
+    let excess = yearH(e) - capOf(e);
+    let guard = 0;
+    while (excess > 0.5 && guard++ < 60) {
+      let best = null;
+      for (let d = 0; d < n; d++) {
+        const c = row[d];
+        if (!open[d] || dows[d] > 5 || !isWork(c) || c.c === 'G' || (c.src !== 'auto' && c.src !== 'fijo')) continue;
+        let near = 0;
+        for (let x = Math.max(0, d - 24); x <= Math.min(n - 1, d + 24); x++) if (row[x] && (row[x].c === 'A' || row[x].c === 'V')) near += Math.abs(x - d) <= 12 ? 2 : 1;
+        const sl = slotOf(c, dows[d]);
+        const cover = sl ? emps.filter(a => a.rol === 'apoyo' && !grid[a.id][d] && canPlace(ctx, grid[a.id], d, shiftFor(sl, st))).length : 0;
+        const sc = absent[d] * 10 + (dows[d] === 1 || dows[d] === 5 ? 0 : 3) + near * 30 + (cover === 0 ? 40 : 0) - Math.min(cover, 3) * 2 + ((d * 37 + String(e.id).length * 11) % 17) / 10;
+        if (!best || sc < best[0]) best = [sc, d];
+      }
+      if (!best) break;
+      const d = best[1];
+      excess -= durH(row[d]);
+      row[d] = { c: 'A', src: 'auto' }; absent[d]++;
+    }
+  }
+
+  // Personal de apoyo: cubrir huecos y completar horas
+  const apoyo = emps.filter(e => e.rol === 'apoyo');
+  const committed = {}; apoyo.forEach(e => committed[e.id] = yearH(e));
+  const weeks = []; for (let k = weekIdx(ctx, 0); k <= weekIdx(ctx, n - 1); k++) { const ws = ctx.firstMonday + 7 * k; const days = []; for (let d = ws; d < ws + 7; d++) if (d >= 0 && d < n) days.push(d); weeks.push(days); }
+  const wkH = (e, days) => days.reduce((a, d) => a + (grid[e.id][d] && grid[e.id][d].c !== 'G' ? durH(grid[e.id][d]) : 0), 0);
+  const wkDays = (e, days) => days.reduce((a, d) => a + (isWork(grid[e.id][d]) ? 1 : 0), 0);
+  const okSlot = (e, sl) => !(R(e).soloManana && (sl === 'T' || sl === 'ST')) && !(R(e).soloTarde && (sl === 'M' || sl === 'SM'));
+  const place = (e, d, sl, days, maxH) => {
+    if (grid[e.id][d] || !okSlot(e, sl)) return false;
+    const c = shiftFor(sl, st); c.src = 'auto';
+    const h = durH(c);
+    if (committed[e.id] + h > capOf(e) + 0.5) return false;
+    if (wkH(e, days) + h > maxH + 0.01) return false;
+    if (wkDays(e, days) >= 5) return false;
+    if (!canPlace(ctx, grid[e.id], d, c)) return false;
+    if (dows[d] === 6 && !keepsFreeWeekend(e, d, c)) return false;
+    grid[e.id][d] = c; committed[e.id] += h; return c;
+  };
+  const keepsFreeWeekend = (e, d, c) => {
+    const row = grid[e.id]; const mo = new Date(Date.UTC(ctx.y, 0, 1 + d)).getUTCMonth();
+    const old = row[d]; row[d] = c; let ok = false;
+    for (let x = 0; x < n; x++) { if (dows[x] !== 6 || new Date(Date.UTC(ctx.y, 0, 1 + x)).getUTCMonth() !== mo) continue; if (!isWork(row[x]) && !(x + 1 < n && isWork(row[x + 1]))) { ok = true; break; } }
+    row[d] = old; return ok;
+  };
+  // 1) huecos de dotación
+  for (const days of weeks) {
+    let progress = true, guard = 0;
+    while (progress && guard++ < 60) {
+      progress = false;
+      const gaps = [];
+      for (const d of days) {
+        if (!open[d]) continue;
+        const slots = dows[d] === 6 ? ['SM', 'ST'] : (dows[d] <= 5 ? ['M', 'T'] : []);
+        for (const sl of slots) { const def = (+st.need[sl] || 0) - countSlot(d, sl); if (def > 0) gaps.push([d, sl, def]); }
+      }
+      gaps.sort((a, b) => b[2] - a[2] || a[0] - b[0]);
+      outer: for (const [d, sl] of gaps) {
+        const list = apoyo.slice().sort((a, b) => wkH(a, days) / (+a.horas || 1) - wkH(b, days) / (+b.horas || 1));
+        for (const e of list) {
+          if (place(e, d, sl, days, e.irregular !== false ? 40 : (+e.horas || 0) + 2)) { progress = true; break outer; }
+        }
+      }
+    }
+  }
+  // 2) repartir las horas de contrato que sobran como refuerzo, de forma uniforme
+  for (const e of apoyo) {
+    let guard = 0;
+    while (capOf(e) - committed[e.id] >= 6 && guard++ < 80) {
+      const order = weeks.map((days, i) => [wkH(e, days) - (+e.horas || 0) * days.filter(d => grid[e.id][d]?.c !== 'V').length / 7, i]).sort((a, b) => a[0] - b[0]);
+      let placed = false;
+      for (const [defic, i] of order) {
+        if (defic > -4) break;
+        const days = weeks[i];
+        const opts = [];
+        for (const d of days) {
+          if (!open[d] || dows[d] > 5 || grid[e.id][d]) continue;
+          for (const sl of ['M', 'T']) if (okSlot(e, sl)) opts.push([countSlot(d, sl) / Math.max(1, +st.need[sl] || 1), d, sl]);
+        }
+        opts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+        for (const [, d, sl] of opts) { const c = place(e, d, sl, days, +e.horas || 0); if (c) { c.refuerzo = true; placed = true; break; } }
+        if (placed) break;
+      }
+      if (!placed) break;
+    }
+  }
+  return { ctx, grid, genIssues: issues };
+}
+
+function fmtDate(ctx, d) {
+  const t = new Date(Date.UTC(ctx.y, 0, 1 + d));
+  return DOW_NAMES[dowOf(ctx.y, d)].toLowerCase() + ' ' + t.getUTCDate() + '/' + (t.getUTCMonth() + 1);
+}
+
+// ----- validación completa -----
+function validate(data, gen) {
+  const { ctx, grid } = gen;
+  const { st, n, open, dows, emps } = ctx;
+  const issues = gen.genIssues.slice();
+  const stats = {};
+  const byId = {}; emps.forEach(e => byId[e.id] = e);
+  const anual = +st.jornadaAnual || 1785;
+  const vacDias = +st.vacDias || 30;
+  for (const e of emps) {
+    const row = grid[e.id];
+    const s = { horas: 0, guardiaH: 0, sab: 0, guard: 0, vac: 0, findes: 0, cap: anual * (+e.horas || 0) / 40, mes: new Array(12).fill(0) };
+    for (let d = 0; d < n; d++) {
+      const c = row[d];
+      if (!c) continue;
+      if (c.c === 'V') s.vac++;
+      if (!isWork(c)) continue;
+      if (c.c === 'G') { s.guard++; s.guardiaH += durH(c); continue; }
+      s.horas += durH(c);
+      const mo = new Date(Date.UTC(ctx.y, 0, 1 + d)).getUTCMonth(); s.mes[mo] += durH(c);
+      if (dows[d] === 6) s.sab++;
+    }
+    // descansos
+    const seen = new Set();
+    for (const p of restProblems(ctx, row, 0, n - 1)) {
+      const key = p.type + p.d; if (seen.has(key)) continue; seen.add(key);
+      const locked = isWork(row[p.d]) && (row[p.d].src === 'pacto' || row[p.d].src === 'manual');
+      if (p.type === '12h') issues.push({ sev: 'error', d: p.d, id: e.id, msg: `${e.nombre}: solo ${fmtH(p.gap / 60)} h de descanso antes de entrar el ${fmtDate(ctx, p.d)} (mínimo 12 h, art. 34.3 ET).${locked ? ' El turno está fijado a mano o pactado.' : ''}` });
+      else issues.push({ sev: 'error', d: p.d, id: e.id, msg: `${e.nombre}: la semana del ${fmtDate(ctx, p.d)} no tiene día y medio (36 h) de descanso seguido, ni se compensa en 14 días (art. 37.1 ET).` });
+    }
+    // días seguidos
+    let run = 0, runStart = 0;
+    for (let d = 0; d < n; d++) {
+      if (isWork(row[d])) { if (run === 0) runStart = d; run++; if (run === 12) issues.push({ sev: 'error', d: runStart, id: e.id, msg: `${e.nombre}: 12 o más días seguidos trabajando desde el ${fmtDate(ctx, runStart)}.` }); }
+      else run = 0;
+    }
+    // fin de semana libre al mes (art. 21.4)
+    for (let mo = 0; mo < 12; mo++) {
+      let any = false, hasSat = false;
+      for (let d = 0; d < n; d++) {
+        if (dows[d] !== 6) continue;
+        const t = new Date(Date.UTC(ctx.y, 0, 1 + d));
+        if (t.getUTCMonth() !== mo) continue;
+        hasSat = true;
+        const free = !isWork(row[d]) && !(d + 1 < n && isWork(row[d + 1])) && !(d - 1 >= 0 && isWork(row[d - 1]) && row[d - 1].e > DAY);
+        if (free) { any = true; s.findes++; }
+      }
+      if (hasSat && !any) issues.push({ sev: 'aviso', d: dayOfIso(ctx.y, `${ctx.y}-${String(mo + 1).padStart(2, '0')}-01`), id: e.id, msg: `${e.nombre}: ningún fin de semana completo libre en ${MONTHS[mo]} (art. 21.4 del convenio).` });
+    }
+    // jornada anual
+    if (s.horas > s.cap + 0.5) issues.push({ sev: 'error', d: n - 1, id: e.id, annual: true, msg: `${e.nombre}: ${fmtH(s.horas)} h en el año, por encima de su máximo de ${fmtH(s.cap)} h (jornada anual de ${anual} h a ${e.horas} h/semana).` });
+    // vacaciones
+    if (s.vac < vacDias) issues.push({ sev: 'aviso', d: 0, id: e.id, annual: true, msg: `${e.nombre}: tiene ${s.vac} días de vacaciones fijados; le corresponden ${vacDias}.` });
+    if (s.vac > vacDias) issues.push({ sev: 'aviso', d: 0, id: e.id, annual: true, msg: `${e.nombre}: tiene ${s.vac} días de vacaciones, más de los ${vacDias} previstos.` });
+    stats[e.id] = s;
+  }
+  // dotación
+  const cov = [];
+  let shortH = 0, shortN = 0;
+  const hasFarm = emps.some(e => e.categoria === 'farmaceutico');
+  for (let d = 0; d < n; d++) {
+    const c = { M: 0, T: 0, SM: 0, ST: 0, fM: 0, fT: 0, fSM: 0, fST: 0, G: 0 };
+    for (const e of emps) {
+      const cell = grid[e.id][d];
+      if (cell && cell.c === 'G') c.G++;
+      const sl = slotOf(cell, dows[d]);
+      if (sl) { c[sl]++; if (e.categoria === 'farmaceutico') c['f' + sl]++; }
+    }
+    cov.push(c);
+    if (!open[d]) continue;
+    const slots = dows[d] === 6 ? ['SM', 'ST'] : ['M', 'T'];
+    const falt = [];
+    for (const sl of slots) {
+      const need = +st.need[sl] || 0;
+      if (c[sl] < need) {
+        falt.push(`${SLOT_LABEL[sl].replace(' L-V', '')} ${c[sl]}/${need}`);
+        shortN += need - c[sl];
+        const sh = shiftFor(sl, st); shortH += (need - c[sl]) * durH(sh);
+      }
+      if (hasFarm && c['f' + sl] === 0) issues.push({ sev: 'aviso', d, msg: `${fmtDate(ctx, d)}: no hay farmacéutico en ${SLOT_LABEL[sl].toLowerCase()}.` });
+    }
+    if (falt.length) issues.push({ sev: 'aviso', d, cov: true, msg: `${fmtDate(ctx, d)}: falta personal (${falt.join(', ')}).` });
+  }
+  return { issues, stats, cov, shortH, shortN, hasFarm };
+}
+const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+// ----- propuesta automática de vacaciones -----
+function planVacations(data) {
+  const ctx = buildContext(data);
+  const st = ctx.st, y = ctx.y, n = ctx.n;
+  const vacDias = +st.vacDias || 30;
+  const from = Math.max(0, dayOfIso(y, `${y}-${st.vacDesde || '01-01'}`));
+  const to = Math.min(n - 1, dayOfIso(y, `${y}-${st.vacHasta || '12-31'}`));
+  const pool = e => e.rol === 'A' || e.rol === 'B' ? e.rol : (e.rol === 'apoyo' ? 'apoyo' : 'fijo');
+  const occ = {}; const occAll = new Array(n).fill(0);
+  const mark = (e, a, b) => { const p = pool(e); occ[p] = occ[p] || new Array(n).fill(0); for (let d = Math.max(0, a); d <= Math.min(n - 1, b); d++) { occ[p][d]++; occAll[d]++; } };
+  for (const e of ctx.emps) for (const v of (e.vac || [])) mark(e, dayOfIso(y, v.desde), dayOfIso(y, v.hasta));
+  const changed = [];
+  const order = ctx.emps.slice().sort((a, b) => (a.rol === 'apoyo') - (b.rol === 'apoyo'));
+  for (const e of order) {
+    let have = (e.vac || []).reduce((a, v) => a + dayOfIso(y, v.hasta) - dayOfIso(y, v.desde) + 1, 0);
+    if (have >= vacDias) continue;
+    e.vac = e.vac || [];
+    const p = pool(e); occ[p] = occ[p] || new Array(n).fill(0);
+    let guard = 0;
+    while (have < vacDias && guard++ < 6) {
+      const len = Math.min(15, vacDias - have);
+      let best = null;
+      for (let d = from; d + len - 1 <= to; d++) {
+        if (ctx.dows[d] !== 1) continue;
+        // separación con sus otros tramos
+        const mine = e.vac.map(v => [dayOfIso(y, v.desde), dayOfIso(y, v.hasta)]);
+        if (mine.some(([a, b]) => d <= b + 28 && d + len - 1 >= a - 28)) continue;
+        let mp = 0, sa = 0;
+        for (let x = d; x < d + len; x++) { mp = Math.max(mp, occ[p][x]); sa += occAll[x]; }
+        const sc = mp * 1000 + sa;
+        if (!best || sc < best[0]) best = [sc, d];
+      }
+      if (!best) break;
+      const a = best[1], b = a + len - 1;
+      e.vac.push({ desde: isoOf(y, a), hasta: isoOf(y, b) });
+      mark(e, a, b); have += len;
+      changed.push(e.nombre);
+    }
+    e.vac.sort((a, b) => a.desde.localeCompare(b.desde));
+  }
+  return [...new Set(changed)];
+}
+
+if (typeof module !== 'undefined') module.exports = { generate, validate, planVacations, shiftFor, buildContext, isoOf, dayOfIso, fmtH };
+
+</script>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  if (attrs) for (const [k, v] of Object.entries(attrs)) {
+    if (v === false || v === null || v === undefined) continue;
+    if (k === 'class') el.className = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'text') el.textContent = v;
+    else if (k === 'value') el.value = v;
+    else if (k === 'checked') el.checked = !!v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const k of kids.flat()) if (k !== null && k !== undefined && k !== false) el.append(k.nodeType ? k : document.createTextNode(String(k)));
+  return el;
+}
+const SEED = {"employees": [{"activo": true, "categoria": "tecnico", "fijo": {"dias": {}, "pactado": false}, "horas": 40, "id": "esther", "nombre": "Esther", "notas": "", "restr": {}, "rol": "A", "vac": [{"desde": "2027-01-11", "hasta": "2027-01-25"}, {"desde": "2027-03-01", "hasta": "2027-03-15"}]}, {"activo": true, "categoria": "tecnico", "fijo": {"dias": {}, "pactado": false}, "horas": 40, "id": "jara", "nombre": "Jara", "notas": "", "restr": {}, "rol": "A", "vac": [{"desde": "2027-02-01", "hasta": "2027-02-15"}, {"desde": "2027-03-22", "hasta": "2027-04-05"}]}, {"activo": true, "categoria": "tecnico", "fijo": {"dias": {}, "pactado": false}, "horas": 40, "id": "isabel", "nombre": "Isabel", "notas": "", "restr": {}, "rol": "A", "vac": [{"desde": "2027-04-12", "hasta": "2027-04-26"}, {"desde": "2027-05-31", "hasta": "2027-06-14"}]}, {"activo": true, "categoria": "tecnico", "fijo": {"dias": {}, "pactado": false}, "horas": 40, "id": "xenia", "nombre": "Xenia", "notas": "", "restr": {}, "rol": "A", "vac": [{"desde": "2027-05-03", "hasta": "2027-05-17"}, {"desde": "2027-06-21", "hasta": "2027-07-05"}]}, {"activo": true, "categoria": "tecnico", "fijo": {"dias": {}, "pactado": false}, "horas": 40, "id": "mireia", "nombre": "Mireia", "notas": "", "restr": {}, "rol": "A", "vac": [{"desde": "2027-07-12", "hasta": "2027-07-26"}, {"desde": "2027-08-30", "hasta": "2027-09-13"}]}, {"activo": true, "categoria": "tecnico", "fijo": {"dias": {}, "pactado": false}, "horas": 40, "id": "elena", "nombre": "Elena", "notas": "", "restr": {}, "rol": "B", "vac": [{"desde": "2027-08-02", "hasta": "2027-08-16"}, {"desde": "2027-09-20", "hasta": "2027-10-04"}]}, {"activo": true, "categoria": "tecnico", "fijo": {"dias": {}, "pactado": false}, "horas": 40, "id": "david", "nombre": "David", "notas": "", "restr": {}, "rol": "B", "vac": [{"desde": "2027-10-11", "hasta": "2027-10-25"}, {"desde": "2027-11-29", "hasta": "2027-12-13"}]}, {"activo": true, "categoria": "tecnico", "fijo": {"dias": {}, "pactado": false}, "horas": 40, "id": "desire", "nombre": "Desiré", "notas": "", "restr": {}, "rol": "B", "vac": [{"desde": "2027-02-15", "hasta": "2027-03-01"}, {"desde": "2027-11-01", "hasta": "2027-11-15"}]}, {"activo": true, "categoria": "tecnico", "fijo": {"dias": {}, "pactado": false}, "horas": 40, "id": "sheila", "nombre": "Sheila", "notas": "", "restr": {}, "rol": "B", "vac": [{"desde": "2027-05-17", "hasta": "2027-05-31"}, {"desde": "2027-08-23", "hasta": "2027-09-06"}]}, {"activo": true, "categoria": "tecnico", "fijo": {"dias": {}, "pactado": false}, "horas": 40, "id": "samar", "nombre": "Samar", "notas": "", "restr": {}, "rol": "B", "vac": [{"desde": "2027-01-18", "hasta": "2027-02-01"}, {"desde": "2027-03-08", "hasta": "2027-03-22"}]}, {"activo": true, "categoria": "tecnico", "fijo": {"dias": {"1": "09:00-16:00", "2": "09:00-16:00", "3": "09:00-16:00", "4": "09:00-16:00", "5": "09:00-16:00"}, "pactado": false}, "horas": 35, "id": "cristina", "nombre": "Cristina", "notas": "35 h de mañana de lunes a viernes. Horario exacto por confirmar.", "restr": {}, "rol": "fijo", "vac": [{"desde": "2027-03-29", "hasta": "2027-04-12"}, {"desde": "2027-11-15", "hasta": "2027-11-29"}]}, {"activo": true, "categoria": "tecnico", "fijo": {"dias": {"1": "18:00-22:00", "2": "18:00-22:00", "3": "18:00-22:00", "4": "18:00-22:00", "5": "18:00-22:00"}, "pactado": false}, "horas": 20, "id": "ana", "nombre": "Ana", "notas": "20 h de tarde de lunes a viernes. Horario exacto por confirmar.", "restr": {}, "rol": "fijo", "vac": [{"desde": "2027-04-19", "hasta": "2027-05-03"}, {"desde": "2027-12-06", "hasta": "2027-12-20"}]}, {"activo": true, "categoria": "tecnico", "fijo": {"dias": {}, "pactado": false}, "horas": 26, "id": "nuevo1", "irregular": true, "nombre": "Técnico nuevo 1", "notas": "Propuesta: contratación de 26 h. Hace 3 de cada 4 sábados y cubre vacaciones, días de ajuste y descansos de guardia entre semana.", "porContratar": true, "restr": {"todosSabados": true}, "rol": "apoyo", "vac": [{"desde": "2027-06-07", "hasta": "2027-06-21"}, {"desde": "2027-07-26", "hasta": "2027-08-09"}]}, {"activo": true, "categoria": "tecnico", "fijo": {"dias": {}, "pactado": false}, "horas": 26, "id": "nuevo2", "irregular": true, "nombre": "Técnico nuevo 2", "notas": "Propuesta: contratación de 26 h. Hace 3 de cada 4 sábados y cubre vacaciones, días de ajuste y descansos de guardia entre semana.", "porContratar": true, "restr": {"todosSabados": true}, "rol": "apoyo", "vac": [{"desde": "2027-06-28", "hasta": "2027-07-12"}, {"desde": "2027-09-13", "hasta": "2027-09-27"}]}, {"activo": true, "categoria": "tecnico", "fijo": {"dias": {}, "pactado": false}, "horas": 26, "id": "nuevo3", "irregular": true, "nombre": "Técnico nuevo 3", "notas": "Propuesta: contratación de 26 h. Hace 3 de cada 4 sábados y cubre vacaciones, días de ajuste y descansos de guardia entre semana.", "porContratar": true, "restr": {"todosSabados": true}, "rol": "apoyo", "vac": [{"desde": "2027-08-16", "hasta": "2027-08-30"}, {"desde": "2027-10-04", "hasta": "2027-10-18"}]}], "overrides": {}, "settings": {"cierraFestivos": true, "festivos": [{"fecha": "2027-01-01", "nombre": "Año Nuevo"}, {"fecha": "2027-01-06", "nombre": "Reyes"}, {"fecha": "2027-03-25", "nombre": "Jueves Santo"}, {"fecha": "2027-03-26", "nombre": "Viernes Santo"}, {"fecha": "2027-05-01", "nombre": "Fiesta del Trabajo"}, {"fecha": "2027-10-12", "nombre": "Fiesta Nacional"}, {"fecha": "2027-11-01", "nombre": "Todos los Santos"}, {"fecha": "2027-12-06", "nombre": "Constitución"}, {"fecha": "2027-12-08", "nombre": "Inmaculada"}, {"fecha": "2027-12-25", "nombre": "Navidad"}], "guardias": [], "jornadaAnual": 1785, "mondayLate": true, "need": {"M": 6, "SM": 4, "ST": 4, "T": 6}, "refMonday": "2027-01-04", "refMorningGroup": "A", "shifts": {"M": {"e": "17:00", "s": "09:00"}, "SM": {"e": "15:45", "s": "09:30"}, "ST": {"e": "22:00", "s": "15:45"}, "T": {"e": "22:00", "s": "15:15"}}, "vacDesde": "01-07", "vacDias": 30, "vacHasta": "12-20", "year": 2027}, "version": 1};
+const ROLES = { A: 'Grupo A', B: 'Grupo B', fijo: 'Horario fijo', apoyo: 'Apoyo (cubre huecos)' };
+const CATS = { tecnico: 'Técnico/a', auxiliar: 'Auxiliar', farmaceutico: 'Farmacéutico/a', otro: 'Otro' };
+const DOWS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+const CODE_LABEL = { M: 'M', M10: 'M10', T: 'T', SM: 'SM', ST: 'ST', G: 'G', V: 'V', A: 'LA', D: 'DG', L: 'L' };
+const CODE_NAME = { M: 'Mañana', M10: 'Mañana desde las 10:00', T: 'Tarde', SM: 'Sábado mañana', ST: 'Sábado tarde', G: 'Guardia', V: 'Vacaciones', A: 'Libre por ajuste de jornada anual', D: 'Descanso tras guardia', L: 'Libre', X: 'Horario propio' };
+
+let data = null;           // estado guardado
+let result = null;         // { gen, val }
+let ui = { tab: 'cuadrante', month: 0, sel: null, filter: 'todos', flash: null };
+let db = null, docRef = null, downloads = null;
+let saveTimer = null, saving = false, dirty = false, localMode = false;
+
+try { const t = localStorage.getItem('cuad.tab'); if (t) ui.tab = t; const m = localStorage.getItem('cuad.month'); if (m !== null) ui.month = +m; } catch (e) {}
+
+// ---------- guardado ----------
+function setSave(state, txt) { const s = $('#save'); s.className = 'save ' + (state || ''); $('#saveTxt').textContent = txt; }
+function changed(recalc = true) {
+  dirty = true; setSave('pending', 'Guardando…');
+  clearTimeout(saveTimer); saveTimer = setTimeout(flush, 700);
+  if (recalc) schedule();
+}
+async function flush() {
+  if (saving) { clearTimeout(saveTimer); saveTimer = setTimeout(flush, 400); return; }
+  if (!dirty) return;
+  saving = true; dirty = false;
+  const snapshot = JSON.parse(JSON.stringify(data));
+  try {
+    if (localMode || !docRef) { try { localStorage.setItem('cuad.data', JSON.stringify(snapshot)); } catch (e) {} setSave('', localMode ? 'Guardado en este navegador' : 'Guardado'); }
+    else { await docRef.set(snapshot); setSave('', 'Guardado'); }
+  } catch (e) {
+    dirty = true;
+    setSave('err', e && e.code === 'invalid_argument' ? 'No tienes permiso para guardar cambios' : 'No se pudo guardar. Se reintentará.');
+    if (!(e && e.code === 'invalid_argument')) { clearTimeout(saveTimer); saveTimer = setTimeout(flush, 4000); }
+  } finally { saving = false; }
+}
+
+// ---------- cálculo ----------
+let calcTimer = null;
+function schedule() { clearTimeout(calcTimer); calcTimer = setTimeout(recalc, 250); }
+function recalc() {
+  if (!data) return;
+  try {
+    const gen = generate(data);
+    const val = validate(data, gen);
+    result = { gen, val };
+  } catch (e) { console.error(e); result = null; }
+  render();
+}
+
+// ---------- estado de cabecera ----------
+function renderStatus() {
+  const box = $('#status'); box.replaceChildren();
+  if (!result) return;
+  const v = result.val;
+  const errs = v.issues.filter(i => i.sev === 'error').length;
+  const avisos = v.issues.filter(i => i.sev === 'aviso' && !i.cov).length;
+  const covN = v.shortN;
+  const anual = +data.settings.jornadaAnual || 1785;
+  const people = v.shortH / anual;
+  const stat = (cls, num, lbl) => h('div', { class: 'stat ' + cls }, h('span', { class: 'num', text: num }), h('span', { class: 'lbl', text: lbl }));
+  box.append(
+    stat(errs ? 'bad' : 'good', String(errs), errs ? 'incumplimientos legales en el año' : 'Sin incumplimientos legales en el año'),
+    stat(avisos ? 'warn' : 'good', String(avisos), 'avisos (fin de semana libre, vacaciones…)'),
+    stat(covN ? 'warn' : 'good', String(covN), covN ? `turnos sin cubrir en el año (${fmtH(v.shortH)} h)` : 'Todos los turnos cubiertos'),
+    stat(people > 0 ? 'warn' : 'good', people > 0 ? '≈ ' + fmtH(Math.max(0.1, Math.ceil(people * 10) / 10)) : '0', people > 0 ? 'personas a 40 h que faltarían para cubrirlo todo' : 'No hace falta contratar más')
+  );
+}
+
+// ---------- pestaña cuadrante ----------
+function monthDays(m) { const y = +data.settings.year; const out = []; for (let d = 0; d < result.gen.ctx.n; d++) { if (new Date(Date.UTC(y, 0, 1 + d)).getUTCMonth() === m) out.push(d); } return out; }
+function cellText(c) {
+  if (!c) return '';
+  if (c.c === 'X') { const a = Math.floor((c.s % 1440) / 60), b = Math.floor((c.e % 1440) / 60) + ((c.e % 60) ? 0 : 0); return a + '–' + (c.e % 1440 === 0 ? 24 : Math.floor((c.e % 1440) / 60)); }
+  return CODE_LABEL[c.c] || c.c;
+}
+function cellTitle(e, d, c) {
+  const ctx = result.gen.ctx;
+  const t = new Date(Date.UTC(ctx.y, 0, 1 + d));
+  const date = DOWS[(t.getUTCDay() + 6) % 7] + ' ' + t.getUTCDate() + '/' + (t.getUTCMonth() + 1);
+  if (!c) return `${e.nombre} · ${date} · libre`;
+  let s = `${e.nombre} · ${date} · ${CODE_NAME[c.c] || c.c}`;
+  if (c.s !== undefined) s += ` ${fmtHM(c.s)}–${fmtHM(c.e)}`;
+  if (c.refuerzo) s += ' · refuerzo';
+  if (c.src === 'manual') s += ' · fijado a mano';
+  if (c.src === 'pacto') s += ' · horario pactado (intocable)';
+  return s;
+}
+function groupOrder(e) { return { A: 0, B: 1, fijo: 2, apoyo: 3 }[e.rol] ?? 4; }
+
+function renderCuadrante(view) {
+  const ctx = result.gen.ctx, grid = result.gen.grid, v = result.val;
+  const y = ctx.y;
+  const m = Math.min(11, Math.max(0, ui.month));
+  const days = monthDays(m);
+  const MONTHS_C = MONTHS.map(x => x[0].toUpperCase() + x.slice(1));
+  const sel = h('select', { id: 'monthSel', 'aria-label': 'Mes', onchange: ev => { ui.month = +ev.target.value; try { localStorage.setItem('cuad.month', ui.month); } catch (e) {} render(); } }, MONTHS_C.map((n, i) => h('option', { value: i, selected: i === m ? true : false, text: n + ' ' + y })));
+  const bar = h('div', { class: 'monthbar' },
+    h('div', { class: 'row' },
+      h('button', { 'aria-label': 'Mes anterior', onclick: () => { ui.month = Math.max(0, m - 1); render(); }, text: '‹' }), sel,
+      h('button', { 'aria-label': 'Mes siguiente', onclick: () => { ui.month = Math.min(11, m + 1); render(); }, text: '›' })),
+    h('div', { class: 'row' },
+      false ? h('button', { onclick: exportCsv, text: 'Descargar año (CSV)' }) : null,
+      Object.keys(data.overrides || {}).length ? h('button', { onclick: clearOverrides, text: `Quitar cambios a mano (${Object.keys(data.overrides).length})` }) : null));
+  const legend = h('div', { class: 'legend' },
+    [['M', 'Mañana'], ['M10', 'Mañana desde 10:00'], ['T', 'Tarde'], ['SM', 'Sábado mañana'], ['ST', 'Sábado tarde'], ['G', 'Guardia'], ['V', 'Vacaciones'], ['A', 'Libre por ajuste de jornada'], ['D', 'Descanso tras guardia'], ['X', 'Horario propio']].map(([c, n]) => h('span', null, h('span', { class: 'cell c-' + c, style: 'width:26px;min-width:26px;height:20px;cursor:default', text: c === 'X' ? '9–16' : CODE_LABEL[c] }), n)),
+    h('span', null, 'Punto: fijado a mano · Cuadrado: pactado · Raya: refuerzo'));
+
+  // errores por celda
+  const errCells = new Set(v.issues.filter(i => i.sev === 'error' && i.id).map(i => i.id + '|' + i.d));
+  const emps = ctx.emps.slice().sort((a, b) => groupOrder(a) - groupOrder(b));
+  const table = h('table', { class: 'grid' });
+  const thead = h('thead'); const hr = h('tr', null, h('th', { class: 'name', text: 'Persona' }));
+  for (const d of days) {
+    const t = new Date(Date.UTC(y, 0, 1 + d)); const dw = ctx.dows[d];
+    const fest = ctx.fest.has(isoOf(y, d));
+    hr.append(h('th', { title: fest ? 'Festivo' : '' }, DOWS[dw - 1].slice(0, 2), h('span', { class: 'dn', text: t.getUTCDate() })));
+  }
+  hr.append(h('th', { text: 'Horas mes' }));
+  thead.append(hr); table.append(thead);
+  const tb = h('tbody');
+  let lastG = null;
+  for (const e of emps) {
+    const g = groupOrder(e);
+    if (g !== lastG) {
+      lastG = g;
+      const label = e.rol === 'A' || e.rol === 'B' ? `${ROLES[e.rol]} · ${morningGroupFor(ctx, days[0] + ((8 - ctx.dows[days[0]]) % 7)) === e.rol ? 'empieza el mes de mañana' : 'empieza el mes de tarde'}` : (e.rol === 'fijo' ? 'Horario fijo' : 'Apoyo y nuevas contrataciones');
+      tb.append(h('tr', { class: 'group' }, h('td', { class: 'name', text: label }), h('td', { colspan: days.length + 1 })));
+    }
+    const tr = h('tr');
+    const nm = h('td', { class: 'name', title: e.nombre }, e.nombre);
+    tr.append(nm);
+    let hm2 = 0;
+    for (const d of days) {
+      const c = grid[e.id][d];
+      if (c && c.s !== undefined && c.c !== 'G') hm2 += (c.e - c.s) / 60;
+      const cls = ['cell'];
+      if (c) cls.push('c-' + c.c);
+      if (c && c.refuerzo) cls.push('ref');
+      if (c && c.src === 'manual') cls.push('man');
+      if (c && c.src === 'pacto') cls.push('pac');
+      if (errCells.has(e.id + '|' + d)) cls.push('err');
+      if (ui.flash === e.id + '|' + d) cls.push('flash');
+      const td = h('td', { class: (ctx.dows[d] === 7 ? 'sun' : '') + (ctx.fest.has(isoOf(y, d)) ? ' fest' : '') });
+      td.append(h('button', { class: cls.join(' '), 'data-k': e.id + '|' + d, title: cellTitle(e, d, c), 'aria-label': cellTitle(e, d, c), text: cellText(c), onclick: ev => openPop(ev.currentTarget, e, d) }));
+      tr.append(td);
+    }
+    tr.append(h('td', { class: 'tot', text: fmtH(hm2) + ' h' }));
+    tb.append(tr);
+  }
+  // filas de dotación
+  const slots = [['M', 'Mañana L-V'], ['T', 'Tarde L-V'], ['SM', 'Sábado mañana'], ['ST', 'Sábado tarde']];
+  tb.append(h('tr', { class: 'group' }, h('td', { class: 'name', text: 'Personas por turno' }), h('td', { colspan: days.length + 1 })));
+  for (const [sl, name] of slots) {
+    const tr = h('tr', null, h('td', { class: 'name', text: name }));
+    for (const d of days) {
+      const dw = ctx.dows[d];
+      const applies = ctx.open[d] && ((sl === 'M' || sl === 'T') ? dw <= 5 : dw === 6);
+      const need = +data.settings.need[sl] || 0;
+      const n = v.cov[d][sl];
+      tr.append(h('td', { class: 'cov' + (applies ? (n < need ? ' short' : '') : ' na'), title: applies ? `${n} de ${need}` : '', text: applies ? String(n) : '·' }));
+    }
+    tr.append(h('td', { class: 'tot', text: 'mín. ' + (+data.settings.need[sl] || 0) }));
+    tb.append(tr);
+  }
+  table.append(tb);
+  const scroller = h('div', { class: 'scroll' }, table);
+
+  // problemas del mes
+  const inMonth = new Set(days);
+  let list = v.issues.filter(i => inMonth.has(i.d) && !i.annual);
+  const annual = v.issues.filter(i => i.annual);
+  const counts = { todos: list.length, error: list.filter(i => i.sev === 'error').length, aviso: list.filter(i => i.sev === 'aviso').length };
+  if (ui.filter !== 'todos') list = list.filter(i => i.sev === ui.filter);
+  list.sort((a, b) => (a.sev === 'error' ? 0 : 1) - (b.sev === 'error' ? 0 : 1) || a.d - b.d);
+  const filt = h('div', { class: 'row' }, [['todos', 'Todo'], ['error', 'Incumplimientos'], ['aviso', 'Avisos']].map(([k, n]) => h('button', { class: ui.filter === k ? 'primary' : '', onclick: () => { ui.filter = k; render(); }, text: `${n} (${counts[k]})` })));
+  const issues = h('div', { class: 'issues' }, list.length ? list.slice(0, 200).map(issueBtn) : h('p', { class: 'muted', text: 'Nada que revisar este mes.' }));
+  const annualBox = annual.length ? h('details', null, h('summary', { text: `Revisión del año completo (${annual.length})` }), h('div', { class: 'issues', style: 'margin-top:8px' }, annual.map(issueBtn))) : null;
+
+  view.append(
+    h('div', { class: 'panel' }, bar, legend, scroller,
+      h('p', { class: 'muted small', text: 'Pulsa una casilla para cambiar ese turno a mano. El cuadrante se recalcula y vuelve a comprobar las reglas al momento.' })),
+    h('div', { class: 'panel' }, h('div', { class: 'monthbar' }, h('h2', { text: 'Qué revisar en ' + MONTHS[m] }), filt), issues, annualBox));
+  if (ui.flash) { const el = document.querySelector(`[data-k="${CSS.escape(ui.flash)}"]`); if (el) el.scrollIntoView({ block: 'nearest', inline: 'center' }); ui.flash = null; }
+}
+function issueBtn(i) {
+  return h('button', { class: 'issue ' + i.sev, onclick: () => {
+    const y = +data.settings.year; ui.month = new Date(Date.UTC(y, 0, 1 + i.d)).getUTCMonth(); ui.tab = 'cuadrante';
+    ui.flash = i.id ? i.id + '|' + i.d : null; render();
+  } }, h('span', { class: 'tag', text: i.sev === 'error' ? 'Incumple' : 'Aviso' }), h('span', { text: i.msg }));
+}
+
+// popover de edición de casilla
+function openPop(btn, e, d) {
+  const pop = $('#pop'); pop.replaceChildren();
+  const ctx = result.gen.ctx; const y = ctx.y;
+  const key = isoOf(y, d) + '|' + e.id;
+  const cur = (data.overrides || {})[key];
+  const dw = ctx.dows[d];
+  const opts = dw === 6 ? ['SM', 'ST', 'L', 'V'] : (dw === 7 ? ['L', 'V'] : ['M', 'M10', 'T', 'L', 'V']);
+  const setOv = val => { data.overrides = data.overrides || {}; if (val === null) delete data.overrides[key]; else data.overrides[key] = val; closePop(); changed(); };
+  const custom = h('input', { id: 'popCustom', placeholder: '09:00-14:00', value: cur && /-/.test(cur) ? cur : '', 'aria-label': 'Horario propio' });
+  pop.append(
+    h('div', null, h('b', { text: e.nombre }), h('div', { class: 'muted small', text: cellTitle(e, d, result.gen.grid[e.id][d]).split(' · ').slice(1).join(' · ') })),
+    h('div', { class: 'opts' }, opts.map(o => h('button', { title: CODE_NAME[o], class: cur === o ? 'primary' : '', onclick: () => setOv(o), text: CODE_LABEL[o] }))),
+    h('div', { class: 'row' }, custom, h('button', { onclick: () => { const v = custom.value.trim(); if (/^\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2}$/.test(v)) setOv(v.replace(/\s/g, '')); else custom.setCustomValidity('Escribe el horario como 09:00-14:00'), custom.reportValidity(); }, text: 'Poner' })),
+    h('button', { onclick: () => setOv(null), disabled: !cur, text: cur ? 'Volver a automático' : 'Calculado automáticamente' }));
+  pop.hidden = false;
+  const r = btn.getBoundingClientRect();
+  const w = pop.offsetWidth, hh = pop.offsetHeight;
+  let left = Math.min(window.innerWidth - w - 12, Math.max(12, r.left - w / 2 + r.width / 2));
+  let top = r.bottom + 6; if (top + hh > window.innerHeight - 12) top = Math.max(12, r.top - hh - 6);
+  pop.style.left = left + 'px'; pop.style.top = top + 'px';
+  setTimeout(() => pop.querySelector('button')?.focus(), 0);
+}
+function closePop() { $('#pop').hidden = true; }
+document.addEventListener('pointerdown', ev => { const p = $('#pop'); if (!p.hidden && !p.contains(ev.target) && !ev.target.closest('.cell')) closePop(); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') closePop(); });
+
+function clearOverrides() { data.overrides = {}; changed(); }
+
+async function exportCsv() {
+  const ctx = result.gen.ctx, grid = result.gen.grid;
+  const head = ['Persona', ...Array.from({ length: ctx.n }, (_, d) => isoOf(ctx.y, d))];
+  const rows = [head];
+  for (const e of ctx.emps) rows.push([e.nombre, ...grid[e.id].map(c => !c ? '' : c.s !== undefined ? `${CODE_LABEL[c.c] || c.c} ${fmtHM(c.s)}-${fmtHM(c.e)}` : (CODE_LABEL[c.c] || c.c))]);
+  const csv = rows.map(r => r.map(x => /[",;\n]/.test(x) ? '"' + String(x).replace(/"/g, '""') + '"' : x).join(';')).join('\n');
+  try { await downloads.save({ filename: `cuadrante_${ctx.y}.csv`, data: '﻿' + csv }); } catch (e) {}
+}
+
+// ---------- pestaña plantilla ----------
+function renderPlantilla(view) {
+  const v = result ? result.val : null;
+  const all = (data.employees || []).slice().sort((a, b) => groupOrder(a) - groupOrder(b));
+  const list = h('div', { class: 'people' });
+  for (const e of all) {
+    const s = v && v.stats[e.id];
+    const tags = [h('span', { class: 'pill', text: ROLES[e.rol] || e.rol }), h('span', { class: 'pill', text: (CATS[e.categoria] || '') + ' · ' + e.horas + ' h/sem' })];
+    if (e.porContratar) tags.push(h('span', { class: 'pill new', text: 'Por contratar' }));
+    if (e.activo === false) tags.push(h('span', { class: 'pill off', text: 'No incluida' }));
+    if (e.fijo && e.fijo.pactado) tags.push(h('span', { class: 'pill lock', text: 'Horario pactado intocable' }));
+    else if (e.rol !== 'fijo' && e.fijo && Object.values(e.fijo.dias || {}).some(Boolean)) tags.push(h('span', { class: 'pill', text: 'Horario fijo' }));
+    const r = e.restr || {};
+    if (r.soloManana) tags.push(h('span', { class: 'pill', text: 'Solo mañanas' }));
+    if (r.soloTarde) tags.push(h('span', { class: 'pill', text: 'Solo tardes' }));
+    if (r.noSabados) tags.push(h('span', { class: 'pill', text: 'Sin sábados' }));
+    if (r.todosSabados) tags.push(h('span', { class: 'pill', text: '3 de cada 4 sábados' }));
+    if (r.noGuardias) tags.push(h('span', { class: 'pill', text: 'Sin guardias' }));
+    const nums = s ? h('div', { class: 'nums' }, h('div', { text: `${fmtH(s.horas)} / ${fmtH(s.cap)} h año` }), h('div', { text: `${s.vac} días vac. · ${s.sab} sáb. · ${s.guard} guard.` })) : h('div', { class: 'nums', text: '—' });
+    list.append(h('div', { class: 'person' + (e.activo === false ? ' inactive' : '') + (ui.sel === e.id ? ' sel' : ''), role: 'button', tabindex: 0, onclick: () => { ui.sel = e.id; render(); }, onkeydown: ev => { if (ev.key === 'Enter') { ui.sel = e.id; render(); } } },
+      h('div', { class: 'who' }, h('b', { text: e.nombre }), h('div', { class: 'tags' }, tags), e.notas ? h('div', { class: 'muted small', text: e.notas }) : null), nums));
+  }
+  const left = h('div', { class: 'panel' },
+    h('div', { class: 'monthbar' }, h('h2', { text: `Plantilla (${all.filter(e => e.activo !== false).length} personas incluidas)` }),
+      h('div', { class: 'row' }, h('button', { class: 'primary', onclick: addPerson, text: 'Añadir persona' }), h('button', { onclick: autoVac, text: 'Proponer vacaciones' }))),
+    all.length ? list : h('div', { class: 'empty' }, h('p', { text: 'Todavía no hay nadie en la plantilla.' }), h('button', { class: 'primary', onclick: addPerson, text: 'Añadir la primera persona' })),
+    h('p', { class: 'muted small', text: '“Proponer vacaciones” reparte 30 días en dos tramos de 15 a quien aún no los tenga, sin que coincidan dos personas del mismo grupo.' }));
+  const selE = all.find(e => e.id === ui.sel);
+  view.append(h('div', { class: 'cols' }, left, selE ? personForm(selE) : h('div', { class: 'panel' }, h('p', { class: 'muted', text: 'Elige una persona para ver o cambiar sus datos, su horario pactado y sus vacaciones.' }))));
+}
+function uid() { return 'p' + Math.random().toString(36).slice(2, 9); }
+function addPerson() {
+  const e = { id: uid(), nombre: 'Nueva persona', rol: 'apoyo', horas: 20, categoria: 'tecnico', activo: true, porContratar: true, irregular: true, restr: {}, fijo: { pactado: false, dias: {} }, vac: [], notas: '' };
+  data.employees.push(e); ui.sel = e.id; ui.tab = 'plantilla'; changed(); render();
+  setTimeout(() => { const i = $('#f-nombre'); if (i) { i.focus(); i.select(); } }, 50);
+}
+function autoVac() { const names = planVacations(data); changed(); flashBanner(names.length ? `Vacaciones propuestas para: ${names.join(', ')}. Revísalas en cada persona.` : 'Todas las personas ya tienen sus días de vacaciones.'); }
+function flashBanner(t) { const b = $('#banner'); b.textContent = t; b.hidden = false; clearTimeout(flashBanner.t); flashBanner.t = setTimeout(() => { b.hidden = true; }, 7000); }
+
+function personForm(e) {
+  e.restr = e.restr || {}; e.fijo = e.fijo || { pactado: false, dias: {} }; e.fijo.dias = e.fijo.dias || {}; e.vac = e.vac || [];
+  const upd = (fn, re = false) => ev => { fn(ev.target); changed(); if (re) render(); };
+  const chk = (key, label, help) => h('label', { class: 'chk' }, h('input', { type: 'checkbox', id: 'r-' + key, checked: !!e.restr[key], onchange: upd(t => { e.restr[key] = t.checked; if (key === 'soloManana' && t.checked) e.restr.soloTarde = false; if (key === 'soloTarde' && t.checked) e.restr.soloManana = false; }, true) }), h('span', null, label, help ? h('span', { class: 'muted small', text: ' · ' + help }) : null));
+  const del = h('button', { class: 'danger', onclick: ev => {
+    const b = ev.currentTarget;
+    if (!b.classList.contains('armed')) { b.classList.add('armed'); b.textContent = 'Pulsa otra vez para eliminar'; setTimeout(() => { b.classList.remove('armed'); b.textContent = 'Eliminar persona'; }, 4000); return; }
+    data.employees = data.employees.filter(x => x.id !== e.id);
+    for (const k of Object.keys(data.overrides || {})) if (k.endsWith('|' + e.id)) delete data.overrides[k];
+    ui.sel = null; changed(); render();
+  }, text: 'Eliminar persona' });
+  const week = h('div', { class: 'week7' }, DOWS.map((dn, i) => h('label', null, dn, h('input', { id: 'fd-' + (i + 1), list: 'shiftOpts', value: e.fijo.dias[i + 1] || '', placeholder: '—', onchange: upd(t => { const v = t.value.trim().toUpperCase().replace(/\s/g, ''); if (v && !shiftFor(v, data.settings)) { t.setCustomValidity('Usa M, T, SM, ST, L o un horario como 09:00-16:00'); t.reportValidity(); return; } t.setCustomValidity(''); if (v) e.fijo.dias[i + 1] = v; else delete e.fijo.dias[i + 1]; }) }))));
+  const vacList = h('div', { class: 'list' }, e.vac.map((r, i) => h('div', { class: 'li' },
+    h('input', { type: 'date', id: `v-${i}-a`, value: r.desde, 'aria-label': 'Desde', onchange: upd(t => { r.desde = t.value; if (r.hasta < r.desde) r.hasta = r.desde; }, true) }),
+    h('span', { class: 'muted', text: 'a' }),
+    h('input', { type: 'date', id: `v-${i}-b`, value: r.hasta, 'aria-label': 'Hasta', onchange: upd(t => { r.hasta = t.value; }, true) }),
+    h('span', { class: 'muted small', text: r.desde && r.hasta ? `${Math.round((Date.parse(r.hasta) - Date.parse(r.desde)) / 864e5) + 1} días` : '' }),
+    h('button', { 'aria-label': 'Quitar tramo', onclick: () => { e.vac.splice(i, 1); changed(); render(); }, text: 'Quitar' }))));
+  const totalVac = e.vac.reduce((a, r) => a + (r.desde && r.hasta ? Math.round((Date.parse(r.hasta) - Date.parse(r.desde)) / 864e5) + 1 : 0), 0);
+  const y = +data.settings.year;
+  return h('div', { class: 'panel form' },
+    h('div', { class: 'monthbar' }, h('h2', { text: e.nombre }), del),
+    h('div', { class: 'fgrid' },
+      h('label', { class: 'f' }, 'Nombre', h('input', { id: 'f-nombre', value: e.nombre, oninput: upd(t => { e.nombre = t.value; }), onchange: () => render() })),
+      h('label', { class: 'f' }, 'Puesto', h('select', { id: 'f-cat', onchange: upd(t => { e.categoria = t.value; }, true) }, Object.entries(CATS).map(([k, n]) => h('option', { value: k, selected: e.categoria === k, text: n })))),
+      h('label', { class: 'f' }, 'Cómo trabaja', h('select', { id: 'f-rol', onchange: upd(t => { e.rol = t.value; }, true) }, Object.entries(ROLES).map(([k, n]) => h('option', { value: k, selected: e.rol === k, text: n })))),
+      h('label', { class: 'f' }, 'Horas por semana (contrato)', h('input', { id: 'f-horas', type: 'number', min: 1, max: 40, step: 0.5, value: e.horas, onchange: upd(t => { e.horas = Math.max(1, Math.min(40, +t.value || 0)); }, true) }))),
+    h('p', { class: 'note', text: e.rol === 'A' || e.rol === 'B' ? 'Rota cada semana: una semana de mañana y otra de tarde, y hace un sábado cada dos semanas.' : e.rol === 'fijo' ? 'Trabaja solo el horario fijo semanal de abajo.' : 'Cubre sábados, vacaciones, días de ajuste y descansos de guardia, y reparte el resto de sus horas como refuerzo.' }),
+    h('div', { class: 'list' },
+      h('label', { class: 'chk' }, h('input', { type: 'checkbox', id: 'f-activo', checked: e.activo !== false, onchange: upd(t => { e.activo = t.checked; }, true) }), h('span', null, 'Incluir en el cuadrante', h('span', { class: 'muted small', text: ' · desmárcalo para ver qué pasa sin esta persona' }))),
+      h('label', { class: 'chk' }, h('input', { type: 'checkbox', id: 'f-nueva', checked: !!e.porContratar, onchange: upd(t => { e.porContratar = t.checked; }, true) }), h('span', null, 'Es una contratación propuesta'))),
+    h('h3', { text: 'Particularidades' }),
+    h('div', { class: 'list' },
+      chk('soloManana', 'Solo mañanas'), chk('soloTarde', 'Solo tardes'), chk('noSabados', 'No trabaja sábados'),
+      chk('todosSabados', 'Trabaja casi todos los sábados', 'libra uno al mes para tener su fin de semana'), chk('noGuardias', 'No hace guardias'),
+      e.rol === 'apoyo' ? h('label', { class: 'chk' }, h('input', { type: 'checkbox', id: 'f-irr', checked: e.irregular !== false, onchange: upd(t => { e.irregular = t.checked; }, true) }), h('span', null, 'Distribución irregular', h('span', { class: 'muted small', text: ' · puede hacer más horas las semanas con vacaciones y menos otras, sin pasar del total anual' }))) : null),
+    h('h3', { text: 'Horario fijo semanal' }),
+    h('p', { class: 'muted small', text: 'Escribe M, T, SM, ST, L (libre) o un horario como 09:00-16:00. Déjalo vacío para que lo calcule la herramienta.' }),
+    week,
+    h('datalist', { id: 'shiftOpts' }, ['M', 'T', 'SM', 'ST', 'L', '09:00-14:00', '09:00-16:00', '16:00-22:00', '18:00-22:00'].map(o => h('option', { value: o }))),
+    h('label', { class: 'chk' }, h('input', { type: 'checkbox', id: 'f-pacto', checked: !!e.fijo.pactado, onchange: upd(t => { e.fijo.pactado = t.checked; }, true) }), h('span', null, h('b', { text: 'Horario pactado con la empresa (intocable)' }), h('span', { class: 'muted small', text: ' · la herramienta nunca lo cambia, ni para dar descansos ni para ajustar la jornada anual. Si choca con una regla, te lo avisa.' }))),
+    h('h3', { text: `Vacaciones ${y} (${totalVac} de ${+data.settings.vacDias || 30} días)` }),
+    vacList,
+    h('div', { class: 'row' }, h('button', { onclick: () => { const d0 = `${y}-07-05`; e.vac.push({ desde: d0, hasta: `${y}-07-19` }); changed(); render(); }, text: 'Añadir tramo' })),
+    h('label', { class: 'f' }, 'Notas', h('textarea', { id: 'f-notas', rows: 2, value: e.notas || '', oninput: upd(t => { e.notas = t.value; }) })));
+}
+
+// ---------- pestaña ajustes ----------
+function renderAjustes(view) {
+  const st = data.settings;
+  const upd = (fn, re = true) => ev => { fn(ev.target); changed(); if (re) render(); };
+  const time = (k, part, id) => h('input', { type: 'time', id, value: st.shifts[k][part], onchange: upd(t => { st.shifts[k][part] = t.value; }) });
+  const num = (obj, k, id, attrs = {}) => h('input', { type: 'number', id, value: obj[k], ...attrs, onchange: upd(t => { obj[k] = +t.value; }) });
+  const turnos = h('div', { class: 'fgrid', style: 'grid-template-columns:repeat(auto-fit,minmax(220px,1fr))' },
+    [['M', 'Mañana (lunes a viernes)'], ['T', 'Tarde (lunes a viernes)'], ['SM', 'Sábado mañana'], ['ST', 'Sábado tarde']].map(([k, n]) =>
+      h('div', { class: 'list' }, h('b', { text: n }), h('div', { class: 'row' }, time(k, 's', `t-${k}-s`), '–', time(k, 'e', `t-${k}-e`)),
+        h('label', { class: 'f' }, 'Personas mínimas', num(st.need, k, `n-${k}`, { min: 0, max: 30 })))));
+  const fest = h('div', { class: 'list' }, (st.festivos || []).map((f, i) => h('div', { class: 'li' },
+    h('input', { type: 'date', id: `fe-${i}`, value: f.fecha, onchange: upd(t => { f.fecha = t.value; }) }),
+    h('input', { id: `fn-${i}`, value: f.nombre || '', placeholder: 'Nombre', oninput: upd(t => { f.nombre = t.value; }, false) }),
+    h('button', { onclick: () => { st.festivos.splice(i, 1); changed(); render(); }, text: 'Quitar' }))));
+  const guards = (st.guardias || []).slice().sort((a, b) => a.fecha.localeCompare(b.fecha));
+  const gl = h('div', { class: 'list' }, guards.map(g => h('div', { class: 'li' },
+    h('input', { type: 'date', value: g.fecha, 'aria-label': 'Fecha', onchange: upd(t => { g.fecha = t.value; }) }),
+    h('label', { class: 'f' }, 'Empieza', h('input', { type: 'time', value: g.inicio || '09:00', onchange: upd(t => { g.inicio = t.value; }) })),
+    h('label', { class: 'f' }, 'Horas', h('input', { type: 'number', min: 1, max: 24, value: g.horas || 24, style: 'width:70px', onchange: upd(t => { g.horas = +t.value; }) })),
+    h('label', { class: 'f' }, 'Personas', h('input', { type: 'number', min: 1, max: 5, value: g.personas || 1, style: 'width:70px', onchange: upd(t => { g.personas = +t.value; }) })),
+    h('button', { onclick: () => { st.guardias = st.guardias.filter(x => x !== g); changed(); render(); }, text: 'Quitar' }))));
+  const y = +st.year;
+  const qa = { desde: `${y}-01-03`, cada: 4, inicio: '09:00', horas: 24, personas: 1 };
+  const quick = h('div', { class: 'row' },
+    h('label', { class: 'f' }, 'Primer domingo', h('input', { type: 'date', id: 'qa-desde', value: qa.desde, onchange: ev => qa.desde = ev.target.value })),
+    h('label', { class: 'f' }, 'Cada cuántas semanas', h('input', { type: 'number', id: 'qa-cada', min: 1, max: 12, value: qa.cada, style: 'width:80px', onchange: ev => qa.cada = +ev.target.value })),
+    h('label', { class: 'f' }, 'Empieza', h('input', { type: 'time', id: 'qa-ini', value: qa.inicio, onchange: ev => qa.inicio = ev.target.value })),
+    h('label', { class: 'f' }, 'Horas', h('input', { type: 'number', id: 'qa-h', min: 1, max: 24, value: qa.horas, style: 'width:70px', onchange: ev => qa.horas = +ev.target.value })),
+    h('label', { class: 'f' }, 'Personas', h('input', { type: 'number', id: 'qa-p', min: 1, max: 5, value: qa.personas, style: 'width:70px', onchange: ev => qa.personas = +ev.target.value })),
+    h('button', { class: 'primary', onclick: () => {
+      st.guardias = st.guardias || [];
+      const have = new Set(st.guardias.map(g => g.fecha));
+      let t = Date.parse(qa.desde + 'T00:00:00Z'); const end = Date.UTC(y, 11, 31);
+      while (!isNaN(t) && t <= end) { const iso = new Date(t).toISOString().slice(0, 10); if (iso.startsWith(String(y)) && !have.has(iso)) st.guardias.push({ fecha: iso, inicio: qa.inicio, horas: qa.horas, personas: qa.personas }); t += Math.max(1, qa.cada) * 7 * 864e5; }
+      changed(); render();
+    }, text: 'Añadir guardias' }));
+  view.append(h('div', { class: 'cols' },
+    h('div', { class: 'panel form' },
+      h('h2', { text: 'Turnos y personas necesarias' }), turnos,
+      h('h2', { text: 'Rotación de los grupos' }),
+      h('div', { class: 'fgrid' },
+        h('label', { class: 'f' }, 'Año del cuadrante', h('input', { type: 'number', id: 's-year', min: 2024, max: 2035, value: st.year, onchange: upd(t => { st.year = +t.value; }) })),
+        h('label', { class: 'f' }, 'Lunes de referencia', h('input', { type: 'date', id: 's-ref', value: st.refMonday, onchange: upd(t => { st.refMonday = t.value; }) })),
+        h('label', { class: 'f' }, 'Esa semana está de mañana', h('select', { id: 's-refg', onchange: upd(t => { st.refMorningGroup = t.value; }) }, ['A', 'B'].map(g => h('option', { value: g, selected: st.refMorningGroup === g, text: 'Grupo ' + g }))))),
+      h('h2', { text: 'Jornada y vacaciones' }),
+      h('div', { class: 'fgrid' },
+        h('label', { class: 'f' }, 'Jornada anual a 40 h (horas)', num(st, 'jornadaAnual', 's-anual', { min: 1000, max: 2200 })),
+        h('label', { class: 'f' }, 'Días de vacaciones (naturales)', num(st, 'vacDias', 's-vac', { min: 0, max: 60 })),
+        h('label', { class: 'f' }, 'Vacaciones desde (mes-día)', h('input', { id: 's-vd', value: st.vacDesde || '01-01', pattern: '\\d{2}-\\d{2}', onchange: upd(t => { st.vacDesde = t.value; }, false) })),
+        h('label', { class: 'f' }, 'Vacaciones hasta (mes-día)', h('input', { id: 's-vh', value: st.vacHasta || '12-31', pattern: '\\d{2}-\\d{2}', onchange: upd(t => { st.vacHasta = t.value; }, false) }))),
+      h('p', { class: 'muted small', text: 'El periodo solo se usa al proponer vacaciones. El convenio sitúa las vacaciones entre mayo y octubre salvo acuerdo.' }),
+      h('label', { class: 'chk' }, h('input', { type: 'checkbox', id: 's-late', checked: st.mondayLate !== false, onchange: upd(t => { st.mondayLate = t.checked; }) }), h('span', null, 'Quien cierra el sábado entra el lunes a las 10:00', h('span', { class: 'muted small', text: ' · así llega a las 36 h de descanso semanal' }))),
+      h('label', { class: 'chk' }, h('input', { type: 'checkbox', id: 's-cierra', checked: st.cierraFestivos !== false, onchange: upd(t => { st.cierraFestivos = t.checked; }) }), h('span', null, 'La farmacia cierra los festivos (salvo guardia)'))),
+    h('div', { class: 'list', style: 'gap:16px' },
+      h('div', { class: 'panel' }, h('h2', { text: `Guardias (${guards.length})` }),
+        h('p', { class: 'muted small', text: 'Cada guardia se asigna a quien pueda hacerla sin romper descansos. Si termina al día siguiente, esa persona libra ese día.' }),
+        quick, gl.childElementCount ? gl : h('p', { class: 'muted', text: 'No hay guardias. Añádelas con las fechas del calendario oficial de guardias.' })),
+      h('div', { class: 'panel' }, h('h2', { text: `Festivos ${y}` }),
+        h('p', { class: 'muted small', text: 'Revisa los festivos locales de tu municipio en el calendario oficial de Canarias.' }),
+        fest, h('button', { onclick: () => { st.festivos = st.festivos || []; st.festivos.push({ fecha: `${y}-06-24`, nombre: 'Festivo local' }); changed(); render(); }, text: 'Añadir festivo' })))));
+}
+
+// ---------- comparar contrataciones ----------
+const TIPOS = { apoyo: 'De apoyo (sábados y huecos)', manana: 'Mañana fija L-V', tarde: 'Tarde fija L-V', tardesSab: 'Solo tardes y sábados' };
+const PRESETS = [
+  ['Ninguna contratación', []],
+  ['3 de 20 h de apoyo (opción A)', [[3, 20, 'apoyo']]],
+  ['3 de 26 h de apoyo', [[3, 26, 'apoyo']]],
+  ['3 de 30 h de apoyo', [[3, 30, 'apoyo']]],
+  ['4 de 20 h de apoyo', [[4, 20, 'apoyo']]],
+  ['2 de 40 h de apoyo', [[2, 40, 'apoyo']]],
+  ['1 de 40 h + 2 de 20 h de apoyo', [[1, 40, 'apoyo'], [2, 20, 'apoyo']]],
+  ['1 de mañana fija (40 h) + 2 de 20 h de apoyo', [[1, 40, 'manana'], [2, 20, 'apoyo']]],
+  ['1 de tarde fija (34 h) + 2 de 20 h de apoyo', [[1, 34, 'tarde'], [2, 20, 'apoyo']]],
+];
+let comp = { custom: [[3, 20, 'apoyo']], rows: null, running: false };
+function hiresFrom(spec) {
+  const out = []; let k = 0;
+  for (const [n, horas, tipo] of spec) for (let i = 0; i < n; i++) {
+    k++;
+    const e = { id: 'nuevo' + k + '_' + Math.random().toString(36).slice(2, 6), nombre: 'Técnico nuevo ' + k, categoria: 'tecnico', horas: +horas, activo: true, porContratar: true, irregular: true, restr: {}, fijo: { pactado: false, dias: {} }, vac: [], notas: '' };
+    if (tipo === 'manana' || tipo === 'tarde') { e.rol = 'fijo'; for (let d = 1; d <= 5; d++) e.fijo.dias[d] = tipo === 'manana' ? 'M' : 'T'; e.notas = TIPOS[tipo] + '.'; }
+    else { e.rol = 'apoyo'; e.restr.todosSabados = true; if (tipo === 'tardesSab') e.restr.soloTarde = true; e.notas = `Contratación de ${horas} h: ${TIPOS[tipo].toLowerCase()}.`; }
+    out.push(e);
+  }
+  return out;
+}
+function specText(spec) { return spec.length ? spec.map(([n, h, t]) => `${n} × ${h} h ${TIPOS[t].toLowerCase()}`).join(' + ') : 'Nadie'; }
+function scenarioData(spec, needOverride) {
+  const d = JSON.parse(JSON.stringify(data));
+  d.employees = d.employees.filter(e => !e.porContratar);
+  const newOnes = hiresFrom(spec); d.employees.push(...newOnes);
+  for (const k of Object.keys(d.overrides || {})) if (!d.employees.some(e => k.endsWith('|' + e.id))) delete d.overrides[k];
+  if (needOverride) Object.assign(d.settings.need, needOverride);
+  planVacations(d);
+  return { d, newOnes };
+}
+function runComparison() {
+  if (comp.running) return;
+  comp.running = true; comp.rows = [];
+  const list = PRESETS.map(([n, s]) => ({ name: n, spec: s }));
+  if (comp.custom.length) list.push({ name: 'Tu combinación', spec: comp.custom.map(x => x.slice()), custom: true });
+  const cost40 = +data.settings.coste40 || 28400;
+  let i = 0;
+  const step = () => {
+    if (i >= list.length || ui.tab !== 'comparar') { comp.running = false; render(); return; }
+    const sc = list[i++];
+    try {
+      const { d, newOnes } = scenarioData(sc.spec);
+      const g = generate(d), v = validate(d, g);
+      const hrs = newOnes.reduce((a, e) => a + e.horas, 0);
+      comp.rows.push({ ...sc, hrs, people: newOnes.length, cost: hrs / 40 * cost40, short: v.shortN, shortH: v.shortH, err: v.issues.filter(x => x.sev === 'error').length, avisos: v.issues.filter(x => x.sev === 'aviso' && !x.cov).length });
+    } catch (e) { console.error(e); }
+    render(); setTimeout(step, 30);
+  };
+  render(); setTimeout(step, 30);
+}
+function applyScenario(spec) {
+  data.employees = data.employees.filter(e => !e.porContratar);
+  for (const k of Object.keys(data.overrides || {})) if (!data.employees.some(e => k.endsWith('|' + e.id))) delete data.overrides[k];
+  const nu = hiresFrom(spec); data.employees.push(...nu);
+  planVacations(data);
+  changed(); ui.tab = 'cuadrante';
+  flashBanner(`Aplicado: ${specText(spec)}. Las personas marcadas como “por contratar” se han sustituido y tienen vacaciones propuestas.`);
+  render();
+}
+function renderComparar(view) {
+  const eur = x => Math.round(x / 100) * 100;
+  const fmtE = x => eur(x).toLocaleString('es-ES') + ' €';
+  const actual = data.employees.filter(e => e.porContratar && e.activo !== false);
+  const customBox = h('div', { class: 'list' },
+    comp.custom.map((r, i) => h('div', { class: 'li' },
+      h('input', { type: 'number', min: 1, max: 6, value: r[0], style: 'width:64px', 'aria-label': 'Cuántas personas', id: `cc-n-${i}`, onchange: ev => { r[0] = Math.max(1, +ev.target.value || 1); } }),
+      h('span', { class: 'muted', text: 'personas de' }),
+      h('input', { type: 'number', min: 4, max: 40, step: 0.5, value: r[1], style: 'width:72px', 'aria-label': 'Horas por semana', id: `cc-h-${i}`, onchange: ev => { r[1] = Math.max(4, Math.min(40, +ev.target.value || 20)); } }),
+      h('span', { class: 'muted', text: 'h ·' }),
+      h('select', { 'aria-label': 'Tipo', id: `cc-t-${i}`, onchange: ev => { r[2] = ev.target.value; } }, Object.entries(TIPOS).map(([k, n]) => h('option', { value: k, selected: r[2] === k, text: n }))),
+      h('button', { onclick: () => { comp.custom.splice(i, 1); render(); }, text: 'Quitar' }))),
+    h('div', { class: 'row' }, h('button', { onclick: () => { comp.custom.push([1, 20, 'apoyo']); render(); }, text: 'Añadir otro tipo de contrato' })));
+  const rows = (comp.rows || []).slice().sort((a, b) => a.short - b.short || a.cost - b.cost);
+  const best = rows.filter(r => r.people > 0 && r.err === 0).reduce((b, r) => !b || r.short < b.short || (r.short === b.short && r.cost < b.cost) ? r : b, null);
+  const table = rows.length ? h('div', { class: 'scroll' }, h('table', { class: 'cmp' },
+    h('thead', null, h('tr', null, ['Contratación', 'Horas nuevas/sem.', 'Coste anual aprox.', 'Turnos con una persona menos', 'Incumplimientos', ''].map(t => h('th', { text: t })))),
+    h('tbody', null, rows.map(r => h('tr', { class: r === best ? 'best' : '' },
+      h('td', null, h('b', { text: r.name }), r.custom ? h('div', { class: 'muted small', text: specText(r.spec) }) : null, r === best ? h('div', null, h('span', { class: 'pill new', text: 'La que mejor cubre' })) : null),
+      h('td', { class: 'n', text: r.hrs + ' h' }),
+      h('td', { class: 'n', text: fmtE(r.cost) }),
+      h('td', { class: 'n' + (r.short > 50 ? ' badn' : ''), text: `${r.short} (${fmtH(Math.round(r.shortH))} h)` }),
+      h('td', { class: 'n' + (r.err ? ' badn' : ''), text: String(r.err) }),
+      h('td', null, r.people ? h('button', { onclick: () => applyScenario(r.spec), text: 'Usar esta' }) : null)))))) : null;
+  view.append(h('div', { class: 'list', style: 'gap:16px' },
+    h('div', { class: 'panel' },
+      h('h2', { text: 'Comparar contrataciones' }),
+      h('p', { class: 'muted', text: `Simula todo el año ${data.settings.year} con cada combinación de técnicos nuevos, con la plantilla y las reglas actuales, y cuenta cuántos turnos quedarían con menos gente de la necesaria. Ahora el cuadrante usa: ${actual.length ? actual.map(e => e.horas + ' h').join(', ') : 'ninguna contratación'}.` }),
+      h('h3', { text: 'Tu combinación' }), customBox,
+      h('div', { class: 'row' },
+        h('button', { class: 'primary', disabled: comp.running, onclick: runComparison, text: comp.running ? `Calculando… (${(comp.rows || []).length})` : (comp.rows ? 'Volver a comparar' : 'Comparar') }),
+        h('label', { class: 'f', style: 'max-width:240px' }, 'Coste anual de un técnico a 40 h (salario + Seg. Social)', h('input', { type: 'number', id: 'c-coste', min: 10000, max: 80000, step: 100, value: +data.settings.coste40 || 28400, onchange: ev => { data.settings.coste40 = +ev.target.value; changed(false); } })))),
+    table ? h('div', { class: 'panel' }, h('h2', { text: 'Resultado' }), table,
+      h('p', { class: 'muted small', text: '“De apoyo” hace 3 de cada 4 sábados y el resto de horas entre semana donde falte gente. Ninguna combinación se salta un descanso: si no hay personas suficientes, el turno queda corto. “Usar esta” sustituye en la plantilla a las personas marcadas como por contratar.' })) : null));
+}
+
+// ---------- ayuda ----------
+function renderAyuda(view) {
+  const ul = items => h('ul', null, items.map(t => h('li', { text: t })));
+  view.append(h('div', { class: 'panel help' },
+    h('h2', { text: 'Cómo hace el cuadrante' }),
+    ul(['Los grupos A y B rotan cada semana: uno de mañana y otro de tarde.',
+      'Cada sábado se cubre con personas que puedan entrar descansadas: el sábado de mañana lo hace quien salió el viernes a las 17:00 y el de tarde quien cerró el viernes. Cada persona de los grupos hace un sábado cada dos semanas.',
+      'Quien cierra el sábado a las 22:00 entra el lunes a las 10:00 para tener sus 36 h de descanso.',
+      'Si alguien pasaría de su jornada anual, se le dan días libres por ajuste (LA), repartidos y pegados al fin de semana cuando se puede.',
+      'Las guardias van a quien pueda hacerlas sin romper descansos, y si acaban al día siguiente esa persona libra (DG).',
+      'El personal de apoyo cubre los huecos que dejan vacaciones, ajustes y guardias, y reparte el resto de sus horas como refuerzo.',
+      'Los horarios fijos se respetan siempre. Si están marcados como pactados, la herramienta no los toca nunca y solo avisa si chocan con una regla.']),
+    h('h2', { text: 'Qué comprueba' }),
+    ul(['12 horas de descanso entre el final de un turno y el inicio del siguiente (art. 34.3 ET).',
+      'Día y medio (36 h) de descanso seguido cada semana, que se puede acumular en periodos de 14 días (art. 37.1 ET). El pago de una guardia no sustituye este descanso.',
+      'Nunca 12 o más días seguidos trabajando.',
+      'Un fin de semana completo libre al mes (art. 21.4 del convenio).',
+      'Que nadie pase de su jornada anual (1.785 h a 40 h semanales, art. 20 del convenio), proporcional a sus horas de contrato.',
+      'Los 30 días naturales de vacaciones de cada persona.',
+      'Las personas mínimas de cada turno, y que haya farmacéutico en cada franja si indicas quién lo es.']),
+    h('p', { class: 'note', text: 'Es una ayuda para preparar el cuadrante, no un asesoramiento jurídico. Antes de firmar el calendario laboral, conviene que lo revise una asesoría laboral.' })));
+}
+
+// ---------- render general ----------
+function render() {
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === ui.tab)));
+  try { localStorage.setItem('cuad.tab', ui.tab); } catch (e) {}
+  const view = $('#view');
+  const scrollX = view.querySelector('.scroll')?.scrollLeft || 0;
+  const active = document.activeElement && document.activeElement.id;
+  view.replaceChildren();
+  renderStatus();
+  if (!data) { view.append(h('div', { class: 'panel empty' }, h('p', { class: 'muted', text: 'Cargando la plantilla guardada…' }))); return; }
+  $('#subtitle').textContent = `Año ${data.settings.year} · ${(data.employees || []).filter(e => e.activo !== false).length} personas incluidas`;
+  if (ui.tab === 'cuadrante') {
+    if (!result || !(data.employees || []).length) view.append(h('div', { class: 'panel empty' }, h('p', { text: 'Para ver el cuadrante, añade primero la plantilla.' }), h('button', { class: 'primary', onclick: () => { ui.tab = 'plantilla'; render(); }, text: 'Ir a la plantilla' })));
+    else renderCuadrante(view);
+  } else if (ui.tab === 'plantilla') renderPlantilla(view);
+  else if (ui.tab === 'ajustes') renderAjustes(view);
+  else if (ui.tab === 'comparar') renderComparar(view);
+  else renderAyuda(view);
+  const sc = view.querySelector('.scroll'); if (sc && scrollX && !ui.flash) sc.scrollLeft = scrollX;
+  if (active) { const el = document.getElementById(active); if (el && el.focus) el.focus(); }
+}
+$('#tabs').addEventListener('click', ev => { const b = ev.target.closest('button[data-tab]'); if (!b) return; ui.tab = b.dataset.tab; closePop(); render(); });
+
+function emptyData() {
+  const y = new Date().getFullYear() + 1;
+  return { version: 1, settings: { year: y, refMonday: `${y}-01-04`, refMorningGroup: 'A', shifts: { M: { s: '09:00', e: '17:00' }, T: { s: '15:15', e: '22:00' }, SM: { s: '09:30', e: '15:45' }, ST: { s: '15:45', e: '22:00' } }, need: { M: 6, T: 6, SM: 4, ST: 4 }, jornadaAnual: 1785, vacDias: 30, vacDesde: '01-07', vacHasta: '12-20', cierraFestivos: true, mondayLate: true, festivos: [], guardias: [] }, employees: [], overrides: {} };
+}
+function normalize(d) {
+  const base = emptyData();
+  d.settings = Object.assign(base.settings, d.settings || {});
+  d.settings.shifts = Object.assign(base.settings.shifts, d.settings.shifts || {});
+  d.settings.need = Object.assign(base.settings.need, d.settings.need || {});
+  d.employees = Array.isArray(d.employees) ? d.employees : [];
+  d.overrides = d.overrides || {};
+  return d;
+}
+
+// ---------- arranque (Supabase) ----------
+const SB_URL = 'https://xhlfdcautiyevdlyekxd.supabase.co', SB_KEY = 'sb_publishable_0JAWss79AElY-k8Dj8fzfQ__rGsFzqA';
+let lastStamp = null, code = '';
+try { code = localStorage.getItem('cuad.codigo') || ''; } catch (e) { code = ''; }
+try { const m = /[#&]c=([^&]+)/.exec(location.hash); if (m) { code = decodeURIComponent(m[1]); try { localStorage.setItem('cuad.codigo', code); } catch (e) {} history.replaceState(null, '', location.pathname + location.search); } } catch (e) {}
+async function rpc(fn, body) {
+  const headers = { 'Content-Type': 'application/json', apikey: SB_KEY };
+  if (SB_KEY.startsWith('eyJ')) headers.Authorization = 'Bearer ' + SB_KEY;
+  const r = await fetch(SB_URL.replace(/\/$/, '') + '/rest/v1/rpc/' + fn, { method: 'POST', headers, body: JSON.stringify(body) });
+  const txt = await r.text();
+  let j = null; try { j = JSON.parse(txt); } catch (e) {}
+  if (!r.ok) { const err = new Error((j && j.message) || txt || ('HTTP ' + r.status)); err.code = (j && j.message) || ''; err.status = r.status; throw err; }
+  return j;
+}
+docRef = { set: async snap => { lastStamp = await rpc('cuadrante_guardar', { p_codigo: code, p_data: snap }); } };
+function askCode(msg) {
+  data = null;
+  const view = $('#view'); view.replaceChildren();
+  const inp = h('input', { id: 'codigo', type: 'password', autocomplete: 'current-password', placeholder: 'farmacia-…', style: 'min-width:240px' });
+  const go = async () => { code = inp.value.trim(); if (!code) return; try { localStorage.setItem('cuad.codigo', code); } catch (e) {} await load(true); };
+  view.append(h('div', { class: 'panel empty' },
+    h('h2', { text: 'Escribe el código de la farmacia' }),
+    h('p', { class: 'muted', text: msg || 'Solo hace falta la primera vez: este navegador lo recordará.' }),
+    h('form', { class: 'row', onsubmit: ev => { ev.preventDefault(); go(); } }, inp, h('button', { class: 'primary', type: 'submit', text: 'Entrar' }))));
+  setSave('', 'Sin conectar'); $('#status').replaceChildren();
+  setTimeout(() => inp.focus(), 0);
+}
+async function load(first) {
+  if (!code) { askCode(); return; }
+  try {
+    const res = await rpc('cuadrante_leer', { p_codigo: code });
+    if (!first && (dirty || saving)) return;
+    if (!first && res.updated_at === lastStamp) return;
+    lastStamp = res.updated_at;
+    if (res.data) { data = normalize(res.data); setSave('', 'Guardado'); recalc(); }
+    else { data = normalize(JSON.parse(JSON.stringify(SEED))); recalc(); changed(false); }
+  } catch (e) {
+    if (/codigo_incorrecto/.test(e.message)) { try { localStorage.removeItem('cuad.codigo'); } catch (x) {} code = ''; askCode('Ese código no es correcto. Prueba otra vez.'); }
+    else if (first) { setSave('err', 'No se puede conectar. Revisa la conexión a internet.'); if (!data) { const v = $('#view'); v.replaceChildren(h('div', { class: 'panel empty' }, h('p', { text: 'No se puede conectar con la base de datos. Revisa la conexión a internet y recarga la página.' }))); } }
+  }
+}
+render();
+load(true);
+setInterval(() => { if (code && data && document.visibilityState === 'visible') load(false); }, 20000);
+document.addEventListener('visibilitychange', () => { if (code && data && document.visibilityState === 'visible') load(false); });
+})();
+</script>
+</body></html>
